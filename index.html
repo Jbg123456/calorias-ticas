@@ -52,6 +52,13 @@
   .btn-instalar { margin-top:14px; background:#FFEF00; color:#0d0d0d; font-weight:800; font-size:1.05rem; padding:13px 22px; box-shadow:0 0 0 3px rgba(255,239,0,.25); }
   .guia-instalar { display:none; margin:12px auto 0; max-width:420px; background:var(--gris); border:1px solid var(--oro); border-radius:12px; padding:12px 14px; text-align:left; font-size:.95rem; }
   .guia-instalar b { color:var(--oro); }
+  .ofertas { display:none; margin-top:16px; display:none; gap:10px; }
+  .oferta { display:block; text-decoration:none; border-radius:12px; padding:14px; border:1px solid var(--oro); background:linear-gradient(135deg,#1a1a1a,#2a2410); color:var(--texto); }
+  .oferta b { color:#FFEF00; display:block; font-size:1.02rem; margin-bottom:3px; }
+  .oferta span { color:var(--suave); font-size:.88rem; }
+  .supl { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+  .supl div { background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:10px; font-size:.88rem; }
+  .supl b { color:var(--oro); display:block; }
   .categoria { color:var(--oro); font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.5px; margin:14px 0 2px; }
 </style>
 </head>
@@ -101,6 +108,10 @@
         <div class="cifra"><b id="r-agua">0 L</b><span>agua al día</span></div>
       </div>
       <p class="nota">Es un cálculo aproximado (fórmula Mifflin-St Jeor). Cada cuerpo es distinto: si tenés una enfermedad, estás embarazada o tomás medicamentos, consultá a un profesional.</p>
+      <div class="ofertas" id="ofertas">
+        <a class="oferta" id="oferta-plan" target="_blank" rel="noopener" href="#"><b>🍽️ Quiero mi plan de comidas a mi medida</b><span>Juan Brenes te arma el plan con tus números y comida tica. Tocá y te escribe.</span></a>
+        <a class="oferta" id="oferta-supl" target="_blank" rel="noopener" href="#"><b>💪 ¿Te cuesta llegar a tu proteína?</b><span>Pedile a Juan Brenes los suplementos que te recomienda para tu meta.</span></a>
+      </div>
     </div>
   </section>
 
@@ -112,6 +123,19 @@
     <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
     <p class="nota">133 comidas ticas. Porciones y calorías aproximadas.</p>
+  </section>
+
+  <section>
+    <h2>3. Suplementos Juan Brenes</h2>
+    <p style="margin:0">Te recomiendo solo lo que ocupás para tu meta, sin gastar de más.</p>
+    <div class="supl">
+      <div><b>Proteína</b>Para llegar a tu proteína del día.</div>
+      <div><b>Creatina</b>Más fuerza y músculo en el gimnasio.</div>
+      <div><b>Ganador de peso</b>Para quien le cuesta subir de peso.</div>
+      <div><b>Vitaminas</b>Para cubrir lo que falta en la comida.</div>
+    </div>
+    <a class="btn-oro" style="display:block;text-align:center;text-decoration:none;padding:13px" target="_blank" rel="noopener" href="https://wa.me/50672822130?text=Hola%20Juan%2C%20quiero%20informaci%C3%B3n%20de%20SUPLEMENTOS">Escribime SUPLEMENTOS por WhatsApp</a>
+    <p class="nota">Los suplementos no reemplazan la comida. Te digo si de verdad los ocupás.</p>
   </section>
 
   <section class="cta">
@@ -285,6 +309,11 @@ function calcular() {
   $("r-prot").textContent = prot + " g";
   $("r-agua").textContent = agua + " L";
   $("resultado").style.display = "block";
+  const metaTxt = $("meta").selectedOptions[0].textContent;
+  const datosTxt = `Meta: ${metaTxt}. Peso: ${peso} kg. Altura: ${altura} cm. Edad: ${edad}. La app me dio ${cal} calorías y ${prot} g de proteína al día.`;
+  $("oferta-plan").href = "https://wa.me/50672822130?text=" + encodeURIComponent("Hola Juan, quiero CITA para mi plan de comidas a mi medida. " + datosTxt);
+  $("oferta-supl").href = "https://wa.me/50672822130?text=" + encodeURIComponent("Hola Juan, quiero que me recomiendes SUPLEMENTOS. " + datosTxt);
+  $("ofertas").style.display = "grid";
   pintarDia();
 }
 
