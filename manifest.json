@@ -1,7 +1,7 @@
 {
   "name": "Calorías Ticas",
   "short_name": "Calorías Ticas",
-  "description": "Cuánto comer para bajar grasa, con comida tica. Por Juan Brenes, Master Health Coach.",
+  "description": "Cuánto comer para bajar grasa o subir peso y músculo, con comida tica. Por Juan Brenes, Master Health Coach.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
