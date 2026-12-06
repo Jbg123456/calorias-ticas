@@ -48,7 +48,8 @@
   .cta a { display:inline-block; margin-top:10px; background:var(--oro); color:var(--negro); text-decoration:none; font-weight:700; padding:13px 22px; border-radius:10px; }
   footer { text-align:center; color:var(--suave); font-size:.78rem; padding:10px 16px 30px; }
   #buscar { margin-bottom:6px; }
-  #comidas { max-height:360px; overflow-y:auto; }
+  #comidas { max-height:420px; overflow-y:auto; }
+  .categoria { color:var(--oro); font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.5px; margin:14px 0 2px; }
 </style>
 </head>
 <body>
@@ -103,9 +104,9 @@
     <div class="barra" id="barra"><div></div></div>
     <p id="texto-barra" style="margin:0 0 8px">Llevás <b>0</b> calorías.</p>
     <div id="lista-dia"></div>
-    <input id="buscar" type="search" placeholder="Buscar: pinto, casado, empanada...">
+    <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
-    <p class="nota">Porciones y calorías aproximadas, típicas de Costa Rica.</p>
+    <p class="nota">133 comidas ticas. Porciones y calorías aproximadas.</p>
   </section>
 
   <section class="cta">
@@ -120,22 +121,146 @@
 
 <script>
 const COMIDAS = [
-  ["Gallo pinto","1 taza",300],["Arroz blanco","1 taza",205],["Frijoles negros","1/2 taza",115],
-  ["Tortilla de maíz","1 unidad",60],["Huevo","1 unidad",75],["Pechuga de pollo a la plancha","100 g",165],
-  ["Bistec de res","100 g",220],["Pescado (tilapia) a la plancha","100 g",130],["Atún en agua","1 lata",120],
-  ["Queso tierno","1 tajada (30 g)",80],["Natilla","1 cucharada",30],["Maduro frito","1/2 plátano",180],
-  ["Maduro cocido o al horno","1/2 plátano",110],["Picadillo de papa","1/2 taza",110],["Ensalada verde sin aderezo","1 taza",20],
-  ["Aguacate","1/4 de unidad",80],["Empanada frita","1 unidad",250],["Chifrijo","1 plato",600],
-  ["Arroz con pollo","1 taza",300],["Casado completo","1 plato",800],["Olla de carne","1 plato",350],
-  ["Tamal","1 unidad",350],["Pan blanco","1 rebanada",75],["Café con leche y azúcar","1 taza",80],
-  ["Fresco natural con azúcar","1 vaso",120],["Gaseosa","1 lata",140],["Cerveza","1 lata",150],
-  ["Banano","1 unidad",105],["Papaya","1 taza",60],["Piña","1 taza",80],
-  ["Yogur griego natural","1 vasito (170 g)",100],["Leche entera","1 vaso",150],["Galletas de soda","4 unidades",80]
+  ["Gallo pinto","1 taza",300,"Desayunos"],
+  ["Huevo cocido","1 unidad",75,"Desayunos"],
+  ["Huevo frito","1 unidad",95,"Desayunos"],
+  ["Huevos revueltos con tomate y cebolla","2 huevos",180,"Desayunos"],
+  ["Tortilla de maíz","1 unidad",60,"Desayunos"],
+  ["Tortilla de harina","1 unidad",140,"Desayunos"],
+  ["Tortilla con queso","1 unidad",250,"Desayunos"],
+  ["Arepa tica","1 unidad",200,"Desayunos"],
+  ["Pan blanco","1 rebanada",75,"Desayunos"],
+  ["Pan casero","1 unidad",180,"Desayunos"],
+  ["Pan dulce","1 unidad",250,"Desayunos"],
+  ["Natilla","1 cucharada",30,"Desayunos"],
+  ["Mantequilla","1 cucharadita",35,"Desayunos"],
+  ["Queso tierno","1 tajada (30 g)",80,"Desayunos"],
+  ["Queso Turrialba","1 tajada (30 g)",90,"Desayunos"],
+  ["Salchichón","2 tajadas",160,"Desayunos"],
+  ["Mortadela","2 tajadas",140,"Desayunos"],
+  ["Avena con leche","1 taza",250,"Desayunos"],
+  ["Cereal con leche","1 taza",220,"Desayunos"],
+  ["Plátano maduro con queso","1/2 plátano",250,"Desayunos"],
+  ["Arroz blanco","1 taza",205,"Arroz, frijoles y harinas"],
+  ["Arroz integral","1 taza",215,"Arroz, frijoles y harinas"],
+  ["Frijoles negros","1/2 taza",115,"Arroz, frijoles y harinas"],
+  ["Frijoles molidos","1/2 taza",130,"Arroz, frijoles y harinas"],
+  ["Frijoles rojos","1/2 taza",110,"Arroz, frijoles y harinas"],
+  ["Garbanzos","1/2 taza",135,"Arroz, frijoles y harinas"],
+  ["Lentejas","1/2 taza",115,"Arroz, frijoles y harinas"],
+  ["Papa cocida","1 mediana",130,"Arroz, frijoles y harinas"],
+  ["Puré de papa","1/2 taza",120,"Arroz, frijoles y harinas"],
+  ["Papas fritas","1 porción mediana",365,"Arroz, frijoles y harinas"],
+  ["Yuca cocida","1 taza",330,"Arroz, frijoles y harinas"],
+  ["Yuca frita","1 porción",350,"Arroz, frijoles y harinas"],
+  ["Patacones","3 unidades",300,"Arroz, frijoles y harinas"],
+  ["Plátano verde cocido","1/2 plátano",110,"Arroz, frijoles y harinas"],
+  ["Maduro frito","1/2 plátano",180,"Arroz, frijoles y harinas"],
+  ["Maduro cocido o al horno","1/2 plátano",110,"Arroz, frijoles y harinas"],
+  ["Elote cocido","1 unidad",120,"Arroz, frijoles y harinas"],
+  ["Espaguetis con salsa roja","1 taza",280,"Arroz, frijoles y harinas"],
+  ["Macarrones con queso","1 taza",350,"Arroz, frijoles y harinas"],
+  ["Pechuga de pollo a la plancha","100 g",165,"Carnes, pollo y pescado"],
+  ["Pollo asado con piel","1 muslo",230,"Carnes, pollo y pescado"],
+  ["Pollo frito","1 pieza",280,"Carnes, pollo y pescado"],
+  ["Bistec de res","100 g",220,"Carnes, pollo y pescado"],
+  ["Bistec encebollado","100 g",230,"Carnes, pollo y pescado"],
+  ["Carne en salsa","1/2 taza",220,"Carnes, pollo y pescado"],
+  ["Carne mechada","1/2 taza",200,"Carnes, pollo y pescado"],
+  ["Carne molida","1/2 taza",230,"Carnes, pollo y pescado"],
+  ["Chuleta de cerdo","1 unidad",250,"Carnes, pollo y pescado"],
+  ["Chicharrón","100 g",450,"Carnes, pollo y pescado"],
+  ["Pescado (tilapia) a la plancha","100 g",130,"Carnes, pollo y pescado"],
+  ["Pescado frito","100 g",220,"Carnes, pollo y pescado"],
+  ["Atún en agua","1 lata",120,"Carnes, pollo y pescado"],
+  ["Atún en aceite","1 lata",190,"Carnes, pollo y pescado"],
+  ["Sardina en salsa de tomate","1 lata",200,"Carnes, pollo y pescado"],
+  ["Ceviche","1 taza",180,"Carnes, pollo y pescado"],
+  ["Salchicha","1 unidad",150,"Carnes, pollo y pescado"],
+  ["Casado completo","1 plato",800,"Platos típicos"],
+  ["Casado con pescado a la plancha","1 plato",650,"Platos típicos"],
+  ["Chifrijo","1 plato",600,"Platos típicos"],
+  ["Arroz con pollo","1 taza",300,"Platos típicos"],
+  ["Arroz cantonés (chino)","1 taza",350,"Platos típicos"],
+  ["Olla de carne","1 plato",350,"Platos típicos"],
+  ["Sopa negra con huevo","1 plato",250,"Platos típicos"],
+  ["Sopa de mondongo","1 plato",300,"Platos típicos"],
+  ["Pozol","1 plato",300,"Platos típicos"],
+  ["Picadillo de papa","1/2 taza",110,"Platos típicos"],
+  ["Picadillo de chayote","1/2 taza",50,"Platos típicos"],
+  ["Picadillo de vainica","1/2 taza",60,"Platos típicos"],
+  ["Picadillo de arracache","1/2 taza",120,"Platos típicos"],
+  ["Picadillo de papaya verde","1/2 taza",60,"Platos típicos"],
+  ["Gallo de picadillo","1 unidad",180,"Platos típicos"],
+  ["Tamal","1 unidad",350,"Platos típicos"],
+  ["Empanada frita","1 unidad",250,"Platos típicos"],
+  ["Empanada de horno","1 unidad",200,"Platos típicos"],
+  ["Enyucado","1 unidad",300,"Platos típicos"],
+  ["Arroz con leche","1/2 taza",200,"Platos típicos"],
+  ["Tamal asado","1 porción",300,"Platos típicos"],
+  ["Tres leches","1 porción",350,"Platos típicos"],
+  ["Cajeta","1 cuadrito",100,"Platos típicos"],
+  ["Ensalada verde sin aderezo","1 taza",20,"Verduras y ensaladas"],
+  ["Ensalada de repollo con tomate","1 taza",30,"Verduras y ensaladas"],
+  ["Ensalada rusa","1/2 taza",200,"Verduras y ensaladas"],
+  ["Aguacate","1/4 de unidad",80,"Verduras y ensaladas"],
+  ["Chayote cocido","1 taza",40,"Verduras y ensaladas"],
+  ["Ayote tierno cocido","1 taza",40,"Verduras y ensaladas"],
+  ["Brócoli cocido","1 taza",55,"Verduras y ensaladas"],
+  ["Zanahoria","1 mediana",25,"Verduras y ensaladas"],
+  ["Pepino","1 unidad",30,"Verduras y ensaladas"],
+  ["Aderezo o mayonesa","1 cucharada",90,"Verduras y ensaladas"],
+  ["Salsa Lizano","1 cucharada",15,"Verduras y ensaladas"],
+  ["Banano","1 unidad",105,"Frutas"],
+  ["Papaya","1 taza",60,"Frutas"],
+  ["Piña","1 taza",80,"Frutas"],
+  ["Mango","1 unidad",200,"Frutas"],
+  ["Sandía","1 taza",45,"Frutas"],
+  ["Melón","1 taza",55,"Frutas"],
+  ["Naranja","1 unidad",60,"Frutas"],
+  ["Manzana","1 unidad",95,"Frutas"],
+  ["Mamón chino","10 unidades",65,"Frutas"],
+  ["Guayaba","1 unidad",40,"Frutas"],
+  ["Granadilla","1 unidad",40,"Frutas"],
+  ["Fresas","1 taza",50,"Frutas"],
+  ["Pejibaye","2 unidades",200,"Frutas"],
+  ["Café negro sin azúcar","1 taza",5,"Bebidas"],
+  ["Café con leche y azúcar","1 taza",80,"Bebidas"],
+  ["Agua dulce","1 taza",120,"Bebidas"],
+  ["Fresco natural con azúcar","1 vaso",120,"Bebidas"],
+  ["Fresco natural sin azúcar","1 vaso",40,"Bebidas"],
+  ["Agua de pipa","1 pipa",45,"Bebidas"],
+  ["Horchata","1 vaso",180,"Bebidas"],
+  ["Resbaladera","1 vaso",200,"Bebidas"],
+  ["Batido de fruta con leche","1 vaso",250,"Bebidas"],
+  ["Leche entera","1 vaso",150,"Bebidas"],
+  ["Leche descremada","1 vaso",90,"Bebidas"],
+  ["Gaseosa","1 lata",140,"Bebidas"],
+  ["Jugo de caja","1 cajita",110,"Bebidas"],
+  ["Cerveza","1 lata",150,"Bebidas"],
+  ["Guaro con fresco","1 trago",150,"Bebidas"],
+  ["Atol de maicena","1 taza",180,"Bebidas"],
+  ["Yogur griego natural","1 vasito (170 g)",100,"Meriendas y comida rápida"],
+  ["Yogur con azúcar","1 vasito",150,"Meriendas y comida rápida"],
+  ["Galletas de soda","4 unidades",80,"Meriendas y comida rápida"],
+  ["Galletas dulces","4 unidades",200,"Meriendas y comida rápida"],
+  ["Maní","1 puño (30 g)",170,"Meriendas y comida rápida"],
+  ["Barra de granola","1 unidad",120,"Meriendas y comida rápida"],
+  ["Bolsita de papitas","1 bolsa pequeña",160,"Meriendas y comida rápida"],
+  ["Chocolate","1 barra pequeña",230,"Meriendas y comida rápida"],
+  ["Helado","1 bola",140,"Meriendas y comida rápida"],
+  ["Pizza","1 tajada",285,"Meriendas y comida rápida"],
+  ["Hamburguesa","1 unidad",500,"Meriendas y comida rápida"],
+  ["Combo de pollo frito con papas","1 combo",900,"Meriendas y comida rápida"],
+  ["Burrito","1 unidad",600,"Meriendas y comida rápida"],
+  ["Hot dog","1 unidad",300,"Meriendas y comida rápida"]
 ];
 const $ = id => document.getElementById(id);
 const hoy = new Date().toISOString().slice(0,10);
 let estado = JSON.parse(localStorage.getItem("caloriasTicas") || "{}");
 if (estado.dia !== hoy) { estado.dia = hoy; estado.comido = []; }
+const POR_NOMBRE = Object.fromEntries(COMIDAS.map(c => [c[0], c]));
+estado.comido = (estado.comido || []).filter(x => typeof x === "string" && POR_NOMBRE[x]);
 const guardar = () => localStorage.setItem("caloriasTicas", JSON.stringify(estado));
 const sinTildes = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 
@@ -161,20 +286,28 @@ function calcular() {
 function pintarComidas() {
   const q = sinTildes($("buscar").value);
   $("comidas").innerHTML = "";
-  COMIDAS.forEach((c,i) => {
+  let cat = "", hay = 0;
+  COMIDAS.forEach(c => {
     if (q && !sinTildes(c[0]).includes(q)) return;
+    hay++;
+    if (c[3] !== cat) {
+      cat = c[3];
+      const t = document.createElement("div"); t.className = "categoria"; t.textContent = cat;
+      $("comidas").appendChild(t);
+    }
     const d = document.createElement("div"); d.className = "comida";
     d.innerHTML = `<div>${c[0]}<small>${c[1]} · ${c[2]} cal</small></div>`;
     const b = document.createElement("button"); b.textContent = "+ Agregar";
-    b.onclick = () => { estado.comido.push(i); guardar(); pintarDia(); };
+    b.onclick = () => { estado.comido.push(c[0]); guardar(); pintarDia(); };
     d.appendChild(b); $("comidas").appendChild(d);
   });
+  if (!hay) $("comidas").innerHTML = '<p class="nota">No encontré esa comida. Probá con otra palabra.</p>';
 }
 
 function pintarDia() {
   let total = 0; $("lista-dia").innerHTML = "";
-  estado.comido.forEach((i,pos) => {
-    const c = COMIDAS[i]; total += c[2];
+  estado.comido.forEach((nombre,pos) => {
+    const c = POR_NOMBRE[nombre]; total += c[2];
     const d = document.createElement("div"); d.className = "comida";
     d.innerHTML = `<div>${c[0]}<small>${c[1]} · ${c[2]} cal</small></div>`;
     const b = document.createElement("button"); b.textContent = "Quitar";
