@@ -3,17 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calorías Ticas — ¿Cuánto debo comer?</title>
-<meta name="description" content="Calculadora gratis de calorías con comida tica: gallo pinto, casado, chifrijo y más. Sabé cuánto comer para bajar grasa.">
+<title>Calorías Ticas — Juan Brenes, Master Health Coach</title>
+<meta name="description" content="Calculadora gratis de calorías con comida tica: gallo pinto, casado, chifrijo y más. Sabé cuánto comer para bajar grasa. Por Juan Brenes, Master Health Coach.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0d">
-<link rel="icon" href="icono-192.png">
-<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="icon" href="icono-192.jpg">
+<link rel="apple-touch-icon" href="icono-192.jpg">
 <style>
   :root { --oro:#CAA356; --negro:#0d0d0d; --gris:#1a1a1a; --gris2:#2a2a2a; --texto:#f2f2f2; --suave:#a8a8a8; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--negro); color:var(--texto); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.45; }
-  header { padding:28px 18px 18px; text-align:center; border-bottom:1px solid var(--gris2); }
+  header { padding:24px 18px 18px; text-align:center; border-bottom:1px solid var(--gris2); }
+  .marca { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:14px; }
+  .marca img { border-radius:12px; }
+  .marca-texto { display:flex; flex-direction:column; text-align:left; line-height:1; font-weight:800; }
+  .juan { color:#fff; font-size:1.25rem; }
+  .brenes { color:#FFEF00; font-size:1.7rem; }
+  .mhc { color:#fff; font-size:.8rem; font-weight:600; margin-top:3px; }
   header h1 { margin:0; font-size:1.7rem; color:var(--oro); letter-spacing:.5px; }
   header p { margin:6px 0 0; color:var(--suave); }
   main { max-width:640px; margin:0 auto; padding:16px; }
@@ -38,6 +44,7 @@
   .barra.pasado div { background:#d9534f; }
   #lista-dia .comida button { color:#d9534f; }
   .cta { text-align:center; background:linear-gradient(135deg,#1a1a1a,#2a2410); border-color:var(--oro); }
+  .cta img { border-radius:10px; }
   .cta a { display:inline-block; margin-top:10px; background:var(--oro); color:var(--negro); text-decoration:none; font-weight:700; padding:13px 22px; border-radius:10px; }
   footer { text-align:center; color:var(--suave); font-size:.78rem; padding:10px 16px 30px; }
   #buscar { margin-bottom:6px; }
@@ -46,6 +53,10 @@
 </head>
 <body>
 <header>
+  <div class="marca">
+    <img src="icono-192.jpg" alt="Logo de Juan Brenes" width="72" height="72">
+    <div class="marca-texto"><span class="juan">JUAN</span><span class="brenes">BRENES</span><span class="mhc">Master Health Coach</span></div>
+  </div>
   <h1>Calorías Ticas</h1>
   <p>¿Cuánto debo comer para bajar grasa? Con comida de aquí.</p>
 </header>
@@ -98,13 +109,14 @@
   </section>
 
   <section class="cta">
+    <img src="icono-192.jpg" alt="" width="56" height="56">
     <h2>¿Querés un plan hecho a tu medida?</h2>
     <p>Coaching nutricional y conductual con comida tica, sin pasar hambre.</p>
     <a id="whatsapp" href="https://wa.me/50672822130?text=CITA" target="_blank" rel="noopener">Escribime CITA por WhatsApp</a>
-    <p class="nota">Juan Brenes · 7282-2130</p>
+    <p class="nota">Juan Brenes · Master Health Coach · 7282-2130</p>
   </section>
 </main>
-<footer>Calorías Ticas · Herramienta gratis de Juan Brenes. Los datos se guardan solo en tu celular.</footer>
+<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.</footer>
 
 <script>
 const COMIDAS = [
