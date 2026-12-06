@@ -1,6 +1,6 @@
 // Primero internet (siempre la versión nueva); si no hay señal, usa la copia guardada.
-const CACHE = "calorias-ticas-v2";
-const ARCHIVOS = ["./", "./index.html", "./manifest.json", "./icono-192.png"];
+const CACHE = "calorias-ticas-v3";
+const ARCHIVOS = ["./", "./index.html", "./manifest.json", "./icono-192.jpg"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
