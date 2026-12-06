@@ -1,0 +1,14 @@
+{
+  "name": "Calorías Ticas",
+  "short_name": "Calorías Ticas",
+  "description": "Cuánto comer para bajar grasa, con comida tica.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "lang": "es-CR",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+  ]
+}
