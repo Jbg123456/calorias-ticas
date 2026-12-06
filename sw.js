@@ -1,5 +1,5 @@
-// Primero internet (siempre la versión nueva); si no hay señal, usa la copia guardada.
-const CACHE = "calorias-ticas-v3";
+// Primero internet (siempre la versión nueva, sin copias viejas); si no hay señal, usa la copia guardada.
+const CACHE = "calorias-ticas-v4";
 const ARCHIVOS = ["./", "./index.html", "./manifest.json", "./icono-192.jpg"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); });
 self.addEventListener("activate", e => e.waitUntil(
@@ -8,7 +8,7 @@ self.addEventListener("activate", e => e.waitUntil(
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, { cache: "no-cache" }).then(r => {
       const copia = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, copia));
       return r;
