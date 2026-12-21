@@ -127,7 +127,7 @@
     <div id="lista-dia"></div>
     <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
-    <p class="nota">158 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
+    <p class="nota">159 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
   </section>
 
   <section>
@@ -283,6 +283,7 @@ const COMIDAS = [
   ["Guanábana (pulpa)","1/2 taza (113 g)",74,"Frutas"],
   ["Maracuyá (pulpa)","1/2 taza (118 g)",114,"Frutas"],
   ["Coco fresco rallado","1/2 taza (40 g)",142,"Frutas"],
+  ["Nance","1/2 taza (56 g)",41,"Frutas"],
   ["Café negro sin azúcar","1 taza",5,"Bebidas"],
   ["Café con leche y azúcar","1 taza",80,"Bebidas"],
   ["Agua dulce","1 taza",120,"Bebidas"],
@@ -337,7 +338,7 @@ const PESOS = {
   "Frijoles negros": {k100:132}, "Garbanzos": {k100:164, gt:164}, "Lentejas": {k100:116, gt:198},
   "Chuleta de cerdo": {k100:209}, "Chayote cocido": {k100:24, gt:160}, "Zanahoria": {k100:41, gt:120},
   "Ensalada verde sin aderezo": {k100:14, gt:72}, "Guayaba": {k100:67},
-  "Guanábana (pulpa)": {gt:225}, "Maracuyá (pulpa)": {gt:236}, "Coco fresco rallado": {gt:80}
+  "Guanábana (pulpa)": {gt:225}, "Maracuyá (pulpa)": {gt:236}, "Coco fresco rallado": {gt:80}, "Nance": {gt:112}
 };
 const $ = id => document.getElementById(id);
 const hoy = new Date().toISOString().slice(0,10);
