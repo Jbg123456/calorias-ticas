@@ -127,7 +127,7 @@
     <div id="lista-dia"></div>
     <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
-    <p class="nota">143 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
+    <p class="nota">155 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
   </section>
 
   <section>
@@ -159,6 +159,8 @@ const COMIDAS = [
   ["Huevo cocido","1 unidad",75,"Desayunos"],
   ["Huevo frito","1 unidad",95,"Desayunos"],
   ["Huevos revueltos con tomate y cebolla","2 huevos",180,"Desayunos"],
+  ["Huevo revuelto (con yema)","1 unidad (61 g)",101,"Desayunos"],
+  ["Claras revueltas sin aceite (sin yema)","3 claras (99 g)",51,"Desayunos"],
   ["Tortilla de maíz","1 unidad",60,"Desayunos"],
   ["Tortilla de harina","1 unidad",140,"Desayunos"],
   ["Tortilla con queso","1 unidad",250,"Desayunos"],
@@ -268,6 +270,16 @@ const COMIDAS = [
   ["Granadilla","1 unidad",40,"Frutas"],
   ["Fresas","1/2 taza",25,"Frutas"],
   ["Pejibaye","2 unidades",200,"Frutas"],
+  ["Ciruela","1 unidad (66 g)",36,"Frutas"],
+  ["Mora","1/2 taza (72 g)",53,"Frutas"],
+  ["Cas","100 g",74,"Frutas"],
+  ["Carambola","1 unidad (91 g)",30,"Frutas"],
+  ["Uvas","10 uvas (50 g)",36,"Frutas"],
+  ["Pera","1 unidad (166 g)",98,"Frutas"],
+  ["Mandarina","1 unidad (84 g)",37,"Frutas"],
+  ["Kiwi","1 unidad (76 g)",46,"Frutas"],
+  ["Melocotón","1 unidad (98 g)",42,"Frutas"],
+  ["Manzana de agua (yumplón)","100 g",62,"Frutas"],
   ["Café negro sin azúcar","1 taza",5,"Bebidas"],
   ["Café con leche y azúcar","1 taza",80,"Bebidas"],
   ["Agua dulce","1 taza",120,"Bebidas"],
@@ -302,10 +314,22 @@ const COMIDAS = [
 // Gramos verificados por porción (USDA). Solo se agregan cuando hay fuente.
 // gt = gramos en 1 taza; gu = gramos de la porción indicada; k100 = calorías por 100 g.
 const PESOS = {
+  // Tabla de Composición de Alimentos de Costa Rica (INCIENSA): calorías por 100 g
+  "Arroz blanco": {k100:175}, "Arroz integral": {k100:196}, "Yuca cocida": {k100:115},
+  "Pejibaye": {k100:173}, "Mamón chino": {k100:76}, "Mora": {gt:144},
+  // USDA, Nutritive Value of Foods (HG-72): gramos por taza o por unidad
   "Papaya": {gt:140}, "Piña": {gt:155}, "Sandía": {gt:152}, "Melón": {gt:160}, "Fresas": {gt:166},
-  "Arroz con camarones": {gt:198},
-  "Banano": {gu:118}, "Manzana": {gu:138}, "Naranja": {gu:131}, "Mango": {gu:207},
-  "Carne molida": {k100:256}
+  "Banano": {gu:118, gt:150}, "Manzana": {gu:138}, "Naranja": {gu:131, gt:180}, "Mango": {gu:207, gt:165},
+  "Carambola": {gt:108}, "Uvas": {gt:160}, "Melocotón": {gt:170},
+  "Plátano verde cocido": {k100:116, gt:154}, "Maduro cocido o al horno": {k100:116, gt:154},
+  "Huevo cocido": {k100:156, gt:136}, "Huevo frito": {k100:200},
+  // Tabla de Composición de Alimentos de Centroamérica (INCAP 2012): calorías por 100 g
+  "Frijoles rojos": {k100:127}, "Brócoli cocido": {k100:35}, "Aguacate": {k100:160},
+  "Pollo asado con piel": {k100:239}, "Pollo frito": {k100:269},
+  "Atún en agua": {k100:128}, "Atún en aceite": {k100:186}, "Sardina en salsa de tomate": {k100:186},
+  "Salchicha": {k100:330}, "Salchichón": {k100:308}, "Mortadela": {k100:311},
+  // USDA: arroz con camarones 198 g por taza; carne molida 85/15 dorada 256 cal por 100 g
+  "Arroz con camarones": {gt:198}, "Carne molida": {k100:256}
 };
 const $ = id => document.getElementById(id);
 const hoy = new Date().toISOString().slice(0,10);
@@ -316,7 +340,7 @@ const guardar = () => localStorage.setItem("caloriasTicas", JSON.stringify(estad
 const sinTildes = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const n = x => x.toLocaleString("es-CR");
 
-// Lee la porción: cuántas tazas, gramos o unidades trae
+// Lee la porción y saca calorías por gramo y por taza cuando hay dato
 function leerPorcion(c) {
   const p = c[1].toLowerCase(), info = {};
   const num = t => t.includes("/") ? t.split("/").reduce((a,b)=>+a/+b) : +t;
@@ -328,28 +352,29 @@ function leerPorcion(c) {
   const w = PESOS[c[0]] || {};
   if (!info.gramos && w.gt && info.tazas) info.gramos = w.gt * info.tazas;
   if (!info.gramos && w.gu) info.gramos = w.gu;
-  info.k100 = w.k100 || (info.gramos ? c[2] / info.gramos * 100 : null);
+  info.kg = w.k100 ? w.k100 / 100 : (info.gramos ? c[2] / info.gramos : null);
+  info.kt = info.tazas ? c[2] / info.tazas : (w.gt && info.kg ? info.kg * w.gt : null);
   return info;
 }
 
-// Medidas que se pueden elegir para cada comida, con su factor en "porciones"
+// Medidas que se pueden elegir para cada comida
 function medidas(c) {
   const i = leerPorcion(c), lista = [{id:"porcion", txt:"porción (" + c[1] + ")"}];
-  if (i.tazas) {
+  if (i.kt) {
     lista.push({id:"taza", txt:"tazas"}, {id:"cda", txt:"cucharadas"}, {id:"cdta", txt:"cucharaditas"});
     if (c[3] === "Bebidas") lista.push({id:"ml", txt:"ml"});
   }
-  if (i.k100) lista.push({id:"g", txt:"gramos"});
+  if (i.kg) lista.push({id:"g", txt:"gramos"});
   return lista;
 }
 function caloriasDe(c, cant, med) {
   const i = leerPorcion(c);
   let k;
-  if (med === "g") k = i.k100 / 100 * cant;
-  else if (med === "taza") k = c[2] / i.tazas * cant;
-  else if (med === "cda") k = c[2] / i.tazas * cant / 16;
-  else if (med === "cdta") k = c[2] / i.tazas * cant / 48;
-  else if (med === "ml") k = c[2] / i.tazas * cant / 240;
+  if (med === "g") k = i.kg * cant;
+  else if (med === "taza") k = i.kt * cant;
+  else if (med === "cda") k = i.kt * cant / 16;
+  else if (med === "cdta") k = i.kt * cant / 48;
+  else if (med === "ml") k = i.kt * cant / 240;
   else k = c[2] * cant;
   return Math.round(k);
 }
@@ -399,7 +424,7 @@ function panelCantidad(c, fila) {
     <select aria-label="Medida">${meds.map(m=>`<option value="${m.id}">${m.txt}</option>`).join("")}</select></div>
     <div class="fila-cant"><span class="vista"></span><button class="btn-listo">Agregar</button></div>`;
   const inp = p.querySelector("input"), sel = p.querySelector("select"), vista = p.querySelector(".vista");
-  const valores = {porcion:1, taza:1, cda:1, cdta:1, ml:250, g:100};
+  const valores = {porcion:1, taza:0.5, cda:1, cdta:1, ml:250, g:100};
   const ver = () => { const q = +inp.value; vista.textContent = q > 0 ? `= ${n(caloriasDe(c, q, sel.value))} cal` : "Poné la cantidad"; };
   sel.onchange = () => { inp.value = valores[sel.value]; ver(); };
   inp.oninput = ver; ver();
