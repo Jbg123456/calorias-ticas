@@ -60,6 +60,11 @@
   .supl div { background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:10px; font-size:.88rem; }
   .supl b { color:var(--oro); display:block; }
   .categoria { color:var(--oro); font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.5px; margin:14px 0 2px; }
+  .panel-cant { background:var(--negro); border:1px solid var(--oro); border-radius:10px; padding:10px; margin:6px 0 10px; }
+  .fila-cant { display:grid; grid-template-columns:1fr 1.6fr; gap:8px; align-items:center; }
+  .fila-cant + .fila-cant { margin-top:8px; }
+  .vista { color:var(--oro); font-weight:700; }
+  .btn-listo { background:var(--oro); color:var(--negro); }
 </style>
 </head>
 <body>
@@ -122,7 +127,7 @@
     <div id="lista-dia"></div>
     <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
-    <p class="nota">143 comidas ticas. Porciones y calorías aproximadas.</p>
+    <p class="nota">143 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
   </section>
 
   <section>
@@ -294,14 +299,72 @@ const COMIDAS = [
   ["Burrito","1 unidad",600,"Meriendas y comida rápida"],
   ["Hot dog","1 unidad",300,"Meriendas y comida rápida"]
 ];
+// Gramos verificados por porción (USDA). Solo se agregan cuando hay fuente.
+// gt = gramos en 1 taza; gu = gramos de la porción indicada; k100 = calorías por 100 g.
+const PESOS = {
+  "Papaya": {gt:140}, "Piña": {gt:155}, "Sandía": {gt:152}, "Melón": {gt:160}, "Fresas": {gt:166},
+  "Arroz con camarones": {gt:198},
+  "Banano": {gu:118}, "Manzana": {gu:138}, "Naranja": {gu:131}, "Mango": {gu:207},
+  "Carne molida": {k100:256}
+};
 const $ = id => document.getElementById(id);
 const hoy = new Date().toISOString().slice(0,10);
 let estado = JSON.parse(localStorage.getItem("caloriasTicas") || "{}");
 if (estado.dia !== hoy) { estado.dia = hoy; estado.comido = []; }
 const POR_NOMBRE = Object.fromEntries(COMIDAS.map(c => [c[0], c]));
-estado.comido = (estado.comido || []).filter(x => typeof x === "string" && POR_NOMBRE[x]);
 const guardar = () => localStorage.setItem("caloriasTicas", JSON.stringify(estado));
-const sinTildes = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const sinTildes = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const n = x => x.toLocaleString("es-CR");
+
+// Lee la porción: cuántas tazas, gramos o unidades trae
+function leerPorcion(c) {
+  const p = c[1].toLowerCase(), info = {};
+  const num = t => t.includes("/") ? t.split("/").reduce((a,b)=>+a/+b) : +t;
+  let m = p.match(/^(\d+(?:\/\d+)?)\s*(taza|tazas)\b/);
+  if (m) info.tazas = num(m[1]);
+  m = p.match(/^(\d+(?:\/\d+)?)\s*cucharadita/); if (m) info.tazas = num(m[1]) / 48;
+  m = !info.tazas && p.match(/^(\d+(?:\/\d+)?)\s*cucharada/); if (m) info.tazas = num(m[1]) / 16;
+  m = p.match(/(\d+(?:\.\d+)?)\s*g\b/); if (m) info.gramos = +m[1];
+  const w = PESOS[c[0]] || {};
+  if (!info.gramos && w.gt && info.tazas) info.gramos = w.gt * info.tazas;
+  if (!info.gramos && w.gu) info.gramos = w.gu;
+  info.k100 = w.k100 || (info.gramos ? c[2] / info.gramos * 100 : null);
+  return info;
+}
+
+// Medidas que se pueden elegir para cada comida, con su factor en "porciones"
+function medidas(c) {
+  const i = leerPorcion(c), lista = [{id:"porcion", txt:"porción (" + c[1] + ")"}];
+  if (i.tazas) {
+    lista.push({id:"taza", txt:"tazas"}, {id:"cda", txt:"cucharadas"}, {id:"cdta", txt:"cucharaditas"});
+    if (c[3] === "Bebidas") lista.push({id:"ml", txt:"ml"});
+  }
+  if (i.k100) lista.push({id:"g", txt:"gramos"});
+  return lista;
+}
+function caloriasDe(c, cant, med) {
+  const i = leerPorcion(c);
+  let k;
+  if (med === "g") k = i.k100 / 100 * cant;
+  else if (med === "taza") k = c[2] / i.tazas * cant;
+  else if (med === "cda") k = c[2] / i.tazas * cant / 16;
+  else if (med === "cdta") k = c[2] / i.tazas * cant / 48;
+  else if (med === "ml") k = c[2] / i.tazas * cant / 240;
+  else k = c[2] * cant;
+  return Math.round(k);
+}
+const NOMBRE_MED = {porcion:"porción", taza:"taza", cda:"cucharada", cdta:"cucharadita", ml:"ml", g:"g"};
+function textoCantidad(c, cant, med) {
+  const v = n(+cant);
+  if (med === "porcion") return (+cant === 1 ? "" : v + " × ") + c[1];
+  if (med === "g" || med === "ml") return v + " " + NOMBRE_MED[med];
+  return v + " " + NOMBRE_MED[med] + (+cant === 1 ? "" : "s");
+}
+
+// Lo comido de días viejos venía solo con el nombre: se pasa a porción
+estado.comido = (estado.comido || []).map(x => typeof x === "string" ? {n:x, q:1, u:"porcion"} : x)
+  .filter(x => x && POR_NOMBRE[x.n]);
+estado.comido.forEach(x => { x.k = caloriasDe(POR_NOMBRE[x.n], x.q, x.u); });
 
 function calcular() {
   const sexo=$("sexo").value, edad=+$("edad").value, peso=+$("peso").value, altura=+$("altura").value;
@@ -327,9 +390,30 @@ function calcular() {
   pintarDia();
 }
 
+let abierta = null;
+function panelCantidad(c, fila) {
+  if (abierta) abierta.remove();
+  const p = document.createElement("div"); p.className = "panel-cant";
+  const meds = medidas(c);
+  p.innerHTML = `<div class="fila-cant"><input type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Cantidad">
+    <select aria-label="Medida">${meds.map(m=>`<option value="${m.id}">${m.txt}</option>`).join("")}</select></div>
+    <div class="fila-cant"><span class="vista"></span><button class="btn-listo">Agregar</button></div>`;
+  const inp = p.querySelector("input"), sel = p.querySelector("select"), vista = p.querySelector(".vista");
+  const valores = {porcion:1, taza:1, cda:1, cdta:1, ml:250, g:100};
+  const ver = () => { const q = +inp.value; vista.textContent = q > 0 ? `= ${n(caloriasDe(c, q, sel.value))} cal` : "Poné la cantidad"; };
+  sel.onchange = () => { inp.value = valores[sel.value]; ver(); };
+  inp.oninput = ver; ver();
+  p.querySelector(".btn-listo").onclick = () => {
+    const q = +inp.value; if (!(q > 0)) { inp.focus(); return; }
+    estado.comido.push({n:c[0], q, u:sel.value, k:caloriasDe(c, q, sel.value)});
+    guardar(); pintarDia(); p.remove(); abierta = null;
+  };
+  fila.after(p); abierta = p; inp.focus(); inp.select();
+}
+
 function pintarComidas() {
   const q = sinTildes($("buscar").value);
-  $("comidas").innerHTML = "";
+  $("comidas").innerHTML = ""; abierta = null;
   let cat = "", hay = 0;
   COMIDAS.forEach(c => {
     if (q && !sinTildes(c[0]).includes(q)) return;
@@ -342,7 +426,7 @@ function pintarComidas() {
     const d = document.createElement("div"); d.className = "comida";
     d.innerHTML = `<div>${c[0]}<small>${c[1]} · ${c[2]} cal</small></div>`;
     const b = document.createElement("button"); b.textContent = "+ Agregar";
-    b.onclick = () => { estado.comido.push(c[0]); guardar(); pintarDia(); };
+    b.onclick = () => panelCantidad(c, d);
     d.appendChild(b); $("comidas").appendChild(d);
   });
   if (!hay) $("comidas").innerHTML = '<p class="nota">No encontré esa comida. Probá con otra palabra.</p>';
@@ -350,17 +434,16 @@ function pintarComidas() {
 
 function pintarDia() {
   let total = 0; $("lista-dia").innerHTML = "";
-  estado.comido.forEach((nombre,pos) => {
-    const c = POR_NOMBRE[nombre]; total += c[2];
+  estado.comido.forEach((x,pos) => {
+    const c = POR_NOMBRE[x.n]; total += x.k;
     const d = document.createElement("div"); d.className = "comida";
-    d.innerHTML = `<div>${c[0]}<small>${c[1]} · ${c[2]} cal</small></div>`;
+    d.innerHTML = `<div>${c[0]}<small>${textoCantidad(c, x.q, x.u)} · ${n(x.k)} cal</small></div>`;
     const b = document.createElement("button"); b.textContent = "Quitar";
     b.onclick = () => { estado.comido.splice(pos,1); guardar(); pintarDia(); };
     d.appendChild(b); $("lista-dia").appendChild(d);
   });
   const meta = estado.metaCal;
   const barra = $("barra");
-  const n = x => x.toLocaleString("es-CR");
   if (meta) {
     barra.firstElementChild.style.width = Math.min(100, total/meta*100) + "%";
     barra.classList.toggle("pasado", total > meta);
