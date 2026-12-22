@@ -150,6 +150,13 @@
     <a id="whatsapp" href="https://wa.me/50672822130?text=CITA" target="_blank" rel="noopener">Escribime CITA por WhatsApp</a>
     <p class="nota">Juan Brenes · Master Health Coach · 7282-2130</p>
   </section>
+
+  <section class="caja-instalar" id="caja-instalar" style="text-align:center">
+    <h2>📲 Bajala a tu celular</h2>
+    <p style="margin:0">Gratis. Queda como una app más en tu pantalla y funciona sin internet.</p>
+    <button class="btn-instalar" id="instalar2">📲 Instalar app gratis</button>
+    <div class="guia-instalar" id="guia-instalar2"></div>
+  </section>
 </main>
 <footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.</footer>
 
@@ -531,11 +538,11 @@ pintarComidas(); pintarDia();
 // Botón "Instalar app"
 let avisoInstalar = null;
 const yaInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const ocultarInstalar = () => { $("instalar").style.display = "none"; $("guia-instalar").style.display = "none"; };
+const ocultarInstalar = () => { ["instalar","guia-instalar","caja-instalar"].forEach(id => $(id).style.display = "none"); };
 if (yaInstalada()) ocultarInstalar();
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); avisoInstalar = e; });
 window.addEventListener("appinstalled", ocultarInstalar);
-$("instalar").onclick = async () => {
+const instalar = async guia => {
   if (avisoInstalar) {
     avisoInstalar.prompt();
     const r = await avisoInstalar.userChoice;
@@ -544,12 +551,13 @@ $("instalar").onclick = async () => {
     return;
   }
   const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const guia = $("guia-instalar");
   guia.innerHTML = iphone
     ? "<b>En iPhone:</b> abrí esta página en <b>Safari</b>, tocá el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba) y elegí <b>\"Agregar a inicio\"</b>."
     : "<b>En Android:</b> tocá los 3 puntitos <b>⋮</b> de Chrome (arriba a la derecha) y elegí <b>\"Instalar app\"</b> o <b>\"Agregar a pantalla de inicio\"</b>.";
   guia.style.display = "block";
 };
+$("instalar").onclick = () => instalar($("guia-instalar"));
+$("instalar2").onclick = () => instalar($("guia-instalar2"));
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
