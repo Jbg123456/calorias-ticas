@@ -65,6 +65,19 @@
   .fila-cant + .fila-cant { margin-top:8px; }
   .vista { color:var(--oro); font-weight:700; }
   .btn-listo { background:var(--oro); color:var(--negro); }
+  .nav-dia { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:6px; margin-bottom:6px; }
+  .nav-dia b { color:var(--oro); text-align:center; flex:1; }
+  .nav-dia button { background:var(--gris2); color:var(--oro); padding:8px 14px; }
+  .nav-dia button:disabled { opacity:.3; }
+  .tiempo { display:flex; justify-content:space-between; color:var(--oro); font-weight:700; font-size:.9rem; margin:12px 0 2px; border-bottom:1px solid var(--gris2); padding-bottom:3px; }
+  .tiempo span { color:var(--suave); font-weight:400; }
+  .botones-dia { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .botones-dia button { background:var(--gris2); color:var(--oro); padding:10px 8px; font-size:.9rem; }
+  .semana { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:130px; margin:12px 0 4px; }
+  .semana .col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:.72rem; color:var(--suave); }
+  .semana .bar { width:70%; background:var(--oro); border-radius:5px 5px 0 0; min-height:2px; }
+  .semana .bar.pasado { background:#d9534f; }
+  .semana .col.hoy { color:var(--oro); font-weight:700; }
 </style>
 </head>
 <body>
@@ -121,17 +134,39 @@
   </section>
 
   <section>
-    <h2>2. ¿Qué comiste hoy?</h2>
+    <h2>2. Tu diario de comidas</h2>
+    <div class="nav-dia">
+      <button id="dia-antes" aria-label="Día anterior">◀</button>
+      <b id="dia-txt">Hoy</b>
+      <button id="dia-despues" aria-label="Día siguiente">▶</button>
+    </div>
     <div class="barra" id="barra"><div></div></div>
     <p id="texto-barra" style="margin:0 0 8px">Llevás <b>0</b> calorías.</p>
     <div id="lista-dia"></div>
+    <div class="botones-dia">
+      <button id="copiar-ayer">📋 Copiar lo del día anterior</button>
+      <button id="ir-hoy">Volver a hoy</button>
+    </div>
+    <p class="nota" style="margin-top:14px">Buscá la comida, tocá "+ Agregar", poné cuánto comiste y en qué comida del día.</p>
     <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
-    <p class="nota">173 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
+    <p class="nota">173 comidas ticas. Podés poner porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
   </section>
 
   <section>
-    <h2>3. Suplementos Juan Brenes</h2>
+    <h2>3. Tu semana</h2>
+    <div class="cifras" id="semana-cifras"></div>
+    <div class="semana" id="semana"></div>
+    <p class="nota">Tu diario se guarda solo en este celular, día por día. Si cambiás de celular, guardá una copia aquí y cargala en el nuevo.</p>
+    <div class="botones-dia">
+      <button id="exportar">💾 Guardar copia del diario</button>
+      <button id="importar">📂 Cargar copia</button>
+    </div>
+    <input type="file" id="archivo" accept=".json,application/json" style="display:none">
+  </section>
+
+  <section>
+    <h2>4. Suplementos Juan Brenes</h2>
     <p style="margin:0">Te recomiendo solo lo que ocupás para tu meta, sin gastar de más.</p>
     <div class="supl">
       <div><b>Proteína</b>Para llegar a tu proteína del día.</div>
@@ -370,11 +405,27 @@ const PESOS = {
   "Aderezo o mayonesa": {k100:390}
 };
 const $ = id => document.getElementById(id);
-const hoy = new Date().toISOString().slice(0,10);
+// Fecha del celular (no la de Greenwich), para que el día cambie a medianoche en Costa Rica
+const fechaTxt = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const fechaDe = t => { const [a,m,d] = t.split("-").map(Number); return new Date(a, m-1, d); };
+const sumarDias = (t, k) => { const d = fechaDe(t); d.setDate(d.getDate()+k); return fechaTxt(d); };
+const hoy = fechaTxt(new Date());
 let estado = JSON.parse(localStorage.getItem("caloriasTicas") || "{}");
-if (estado.dia !== hoy) { estado.dia = hoy; estado.comido = []; }
+let diario = JSON.parse(localStorage.getItem("caloriasTicasDiario") || '{"dias":{}}');
+if (!diario.dias) diario.dias = {};
+const TIEMPOS = ["Desayuno","Almuerzo","Cena","Meriendas"];
+// Lo que se anotaba antes (un solo día) pasa al diario
+if (estado.comido && estado.comido.length && estado.dia && !diario.dias[estado.dia])
+  diario.dias[estado.dia] = estado.comido.map(x => typeof x === "string" ? {n:x, q:1, u:"porcion", t:"Meriendas"} : Object.assign({t:"Meriendas"}, x));
+delete estado.comido; delete estado.dia;
+let diaVista = hoy;
+const delDia = t => diario.dias[t] || (diario.dias[t] = []);
 const POR_NOMBRE = Object.fromEntries(COMIDAS.map(c => [c[0], c]));
-const guardar = () => localStorage.setItem("caloriasTicas", JSON.stringify(estado));
+const guardar = () => {
+  for (const t in diario.dias) if (!diario.dias[t].length) delete diario.dias[t];
+  localStorage.setItem("caloriasTicas", JSON.stringify(estado));
+  localStorage.setItem("caloriasTicasDiario", JSON.stringify(diario));
+};
 const sinTildes = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const n = x => x.toLocaleString("es-CR");
 
@@ -432,10 +483,16 @@ function textoCantidad(c, cant, med) {
   return v + " " + NOMBRE_MED[med] + (+cant === 1 ? "" : "s");
 }
 
-// Lo comido de días viejos venía solo con el nombre: se pasa a porción
-estado.comido = (estado.comido || []).map(x => typeof x === "string" ? {n:x, q:1, u:"porcion"} : x)
-  .filter(x => x && POR_NOMBRE[x.n]);
-estado.comido.forEach(x => { x.k = caloriasDe(POR_NOMBRE[x.n], x.q, x.u); });
+// Se quitan comidas que ya no existen y se recalculan las calorías
+const limpiarDiario = () => {
+  for (const t in diario.dias) {
+    diario.dias[t] = diario.dias[t].filter(x => x && POR_NOMBRE[x.n] && x.q > 0);
+    diario.dias[t].forEach(x => { x.k = caloriasDe(POR_NOMBRE[x.n], x.q, x.u); if (!TIEMPOS.includes(x.t)) x.t = "Meriendas"; });
+  }
+};
+limpiarDiario();
+const tiempoAhora = () => { const h = new Date().getHours() + new Date().getMinutes()/60;
+  return h < 10.5 ? "Desayuno" : h < 14.5 ? "Almuerzo" : h < 17.5 ? "Meriendas" : "Cena"; };
 
 function calcular() {
   const sexo=$("sexo").value, edad=+$("edad").value, peso=+$("peso").value, altura=+$("altura").value;
@@ -468,7 +525,8 @@ function panelCantidad(c, fila) {
   const meds = medidas(c);
   p.innerHTML = `<div class="fila-cant"><input type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Cantidad">
     <select aria-label="Medida">${meds.map(m=>`<option value="${m.id}">${m.txt}</option>`).join("")}</select></div>
-    <div class="fila-cant"><span class="vista"></span><button class="btn-listo">Agregar</button></div>`;
+    <div class="fila-cant"><span class="vista"></span><select aria-label="Comida del día" class="sel-tiempo">${TIEMPOS.map(t=>`<option${t===tiempoAhora()?" selected":""}>${t}</option>`).join("")}</select></div>
+    <button class="btn-listo" style="width:100%;margin-top:8px">Agregar</button>`;
   const inp = p.querySelector("input"), sel = p.querySelector("select"), vista = p.querySelector(".vista");
   const valores = {huevo:1, porcion:1, taza:0.5, cda:1, cdta:1, ml:250, g:100};
   const ver = () => { const q = +inp.value; vista.textContent = q > 0 ? `= ${n(caloriasDe(c, q, sel.value))} cal` : "Poné la cantidad"; };
@@ -476,7 +534,7 @@ function panelCantidad(c, fila) {
   inp.oninput = ver; ver();
   p.querySelector(".btn-listo").onclick = () => {
     const q = +inp.value; if (!(q > 0)) { inp.focus(); return; }
-    estado.comido.push({n:c[0], q, u:sel.value, k:caloriasDe(c, q, sel.value)});
+    delDia(diaVista).push({n:c[0], q, u:sel.value, k:caloriasDe(c, q, sel.value), t:p.querySelector(".sel-tiempo").value});
     guardar(); pintarDia(); p.remove(); abierta = null;
   };
   fila.after(p); abierta = p; inp.focus(); inp.select();
@@ -503,30 +561,117 @@ function pintarComidas() {
   if (!hay) $("comidas").innerHTML = '<p class="nota">No encontré esa comida. Probá con otra palabra.</p>';
 }
 
+const nombreDia = t => {
+  if (t === hoy) return "Hoy";
+  if (t === sumarDias(hoy,-1)) return "Ayer";
+  return fechaDe(t).toLocaleDateString("es-CR", {weekday:"long", day:"numeric", month:"short"});
+};
+const totalDia = t => (diario.dias[t] || []).reduce((a,x) => a + x.k, 0);
+
 function pintarDia() {
-  let total = 0; $("lista-dia").innerHTML = "";
-  estado.comido.forEach((x,pos) => {
-    const c = POR_NOMBRE[x.n]; total += x.k;
-    const d = document.createElement("div"); d.className = "comida";
-    d.innerHTML = `<div>${c[0]}<small>${textoCantidad(c, x.q, x.u)} · ${n(x.k)} cal</small></div>`;
-    const b = document.createElement("button"); b.textContent = "Quitar";
-    b.onclick = () => { estado.comido.splice(pos,1); guardar(); pintarDia(); };
-    d.appendChild(b); $("lista-dia").appendChild(d);
+  const lista = diario.dias[diaVista] || [];
+  const total = totalDia(diaVista);
+  $("dia-txt").textContent = nombreDia(diaVista);
+  $("dia-despues").disabled = diaVista >= hoy;
+  $("ir-hoy").style.display = diaVista === hoy ? "none" : "";
+  $("lista-dia").innerHTML = "";
+  TIEMPOS.forEach(tiempo => {
+    const items = lista.map((x,pos) => [x,pos]).filter(([x]) => x.t === tiempo);
+    if (!items.length) return;
+    const sub = items.reduce((a,[x]) => a + x.k, 0);
+    const h = document.createElement("div"); h.className = "tiempo";
+    h.innerHTML = `${tiempo}<span>${n(sub)} cal</span>`; $("lista-dia").appendChild(h);
+    items.forEach(([x,pos]) => {
+      const c = POR_NOMBRE[x.n];
+      const d = document.createElement("div"); d.className = "comida";
+      d.innerHTML = `<div>${c[0]}<small>${textoCantidad(c, x.q, x.u)} · ${n(x.k)} cal</small></div>`;
+      const b = document.createElement("button"); b.textContent = "Quitar";
+      b.onclick = () => { lista.splice(pos,1); guardar(); pintarDia(); };
+      d.appendChild(b); $("lista-dia").appendChild(d);
+    });
   });
+  if (!lista.length) $("lista-dia").innerHTML = `<p class="nota">${diaVista === hoy ? "Todavía no has anotado nada hoy." : "Ese día no anotaste nada."}</p>`;
   const meta = estado.metaCal;
   const barra = $("barra");
+  const llevas = diaVista === hoy ? "Llevás" : "Comiste";
   if (meta) {
     barra.firstElementChild.style.width = Math.min(100, total/meta*100) + "%";
     barra.classList.toggle("pasado", total > meta);
     $("texto-barra").innerHTML = total > meta
-      ? `Llevás <b>${n(total)}</b> de ${n(meta)} calorías. Te pasaste por ${n(total-meta)}.`
-      : `Llevás <b>${n(total)}</b> de ${n(meta)} calorías. Te quedan ${n(meta-total)}.`;
+      ? `${llevas} <b>${n(total)}</b> de ${n(meta)} calorías. Te pasaste por ${n(total-meta)}.`
+      : `${llevas} <b>${n(total)}</b> de ${n(meta)} calorías. ${diaVista === hoy ? "Te quedan" : "Faltaron"} ${n(meta-total)}.`;
   } else {
     barra.firstElementChild.style.width = "0";
-    $("texto-barra").innerHTML = `Llevás <b>${n(total)}</b> calorías. Calculá tus datos arriba para ver tu meta.`;
+    $("texto-barra").innerHTML = `${llevas} <b>${n(total)}</b> calorías. Calculá tus datos arriba para ver tu meta.`;
   }
+  pintarSemana();
 }
 
+function pintarSemana() {
+  const meta = estado.metaCal;
+  const dias = [...Array(7)].map((_,k) => sumarDias(diaVista, k-6));
+  const totales = dias.map(totalDia);
+  const conDatos = totales.filter(x => x > 0);
+  const prom = conDatos.length ? Math.round(conDatos.reduce((a,b)=>a+b,0) / conDatos.length) : 0;
+  const enMeta = meta ? totales.filter(x => x > 0 && x <= meta).length : null;
+  $("semana-cifras").innerHTML =
+    `<div class="cifra"><b>${n(prom)}</b><span>calorías promedio</span></div>` +
+    `<div class="cifra"><b>${conDatos.length} de 7</b><span>días anotados</span></div>` +
+    (meta ? `<div class="cifra"><b>${enMeta}</b><span>días dentro de tu meta</span></div>` : "");
+  const tope = Math.max(meta || 0, ...totales, 1);
+  $("semana").innerHTML = dias.map((t,k) => {
+    const v = totales[k], letra = fechaDe(t).toLocaleDateString("es-CR",{weekday:"short"}).slice(0,3);
+    return `<div class="col${t===diaVista?" hoy":""}" title="${nombreDia(t)}: ${n(v)} cal"><span>${v ? n(v) : ""}</span>` +
+      `<div class="bar${meta && v > meta ? " pasado" : ""}" style="height:${Math.round(v/tope*85)}%"></div>${letra}</div>`;
+  }).join("");
+}
+
+function copiarAnterior() {
+  const antes = sumarDias(diaVista, -1), lo = diario.dias[antes] || [];
+  if (!lo.length) { alert(nombreDia(antes) + " no tiene comidas anotadas."); return; }
+  const dia = delDia(diaVista);
+  lo.forEach(x => dia.push(Object.assign({}, x)));
+  guardar(); pintarDia();
+}
+
+function exportar() {
+  const datos = {app:"Calorías Ticas", guardado:new Date().toISOString(), datos:estado.datos || null, metaCal:estado.metaCal || null, dias:diario.dias};
+  const a = document.createElement("a");
+  const [y,m,d] = hoy.split("-");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(datos)], {type:"application/json"}));
+  a.download = `calorias-ticas-diario-${+d}-${+m}-${y.slice(2)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importar(archivo) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || typeof d.dias !== "object") throw 0;
+      const fechas = Object.keys(d.dias).filter(t => /^\d{4}-\d{2}-\d{2}$/.test(t) && Array.isArray(d.dias[t]));
+      if (!confirm(`La copia trae ${fechas.length} ${fechas.length === 1 ? "día" : "días"}. Se juntan con lo que ya tenés en este celular. ¿Seguimos?`)) return;
+      fechas.forEach(t => {
+        const ya = delDia(t), firma = x => x.n + "|" + x.q + "|" + x.u + "|" + x.t;
+        const hay = new Set(ya.map(firma));
+        d.dias[t].forEach(x => { if (x && POR_NOMBRE[x.n] && !hay.has(firma(x))) ya.push(x); });
+      });
+      if (!estado.datos && d.datos) { estado.datos = d.datos; estado.metaCal = d.metaCal; }
+      limpiarDiario(); guardar();
+      if (estado.datos) { for (const k in estado.datos) if ($(k)) $(k).value = estado.datos[k]; calcular(); }
+      else pintarDia();
+      alert("Listo, tu diario se cargó.");
+    } catch (e) { alert("Ese archivo no es una copia de Calorías Ticas."); }
+  };
+  r.readAsText(archivo);
+}
+
+$("dia-antes").onclick = () => { diaVista = sumarDias(diaVista, -1); pintarDia(); };
+$("dia-despues").onclick = () => { if (diaVista < hoy) { diaVista = sumarDias(diaVista, 1); pintarDia(); } };
+$("ir-hoy").onclick = () => { diaVista = hoy; pintarDia(); };
+$("copiar-ayer").onclick = copiarAnterior;
+$("exportar").onclick = exportar;
+$("importar").onclick = () => $("archivo").click();
+$("archivo").onchange = e => { if (e.target.files[0]) importar(e.target.files[0]); e.target.value = ""; };
 $("calcular").onclick = calcular;
 $("buscar").oninput = pintarComidas;
 if (estado.datos) {
