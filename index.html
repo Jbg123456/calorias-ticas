@@ -127,7 +127,7 @@
     <div id="lista-dia"></div>
     <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
     <div id="comidas"></div>
-    <p class="nota">159 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
+    <p class="nota">173 comidas ticas. Tocá "+ Agregar" y poné cuánto comiste: porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
   </section>
 
   <section>
@@ -284,6 +284,20 @@ const COMIDAS = [
   ["Maracuyá (pulpa)","1/2 taza (118 g)",114,"Frutas"],
   ["Coco fresco rallado","1/2 taza (40 g)",142,"Frutas"],
   ["Nance","1/2 taza (56 g)",41,"Frutas"],
+  ["Jocote","100 g",70,"Frutas"],
+  ["Marañón (fruta)","100 g",46,"Frutas"],
+  ["Zapote","100 g",121,"Frutas"],
+  ["Pitahaya","100 g",54,"Frutas"],
+  ["Naranjilla (pulpa)","100 g",28,"Frutas"],
+  ["Guaba (pulpa)","100 g",60,"Frutas"],
+  ["Caimito","100 g",68,"Frutas"],
+  ["Anona","100 g",97,"Frutas"],
+  ["Limón dulce","100 g",32,"Frutas"],
+  ["Toronja","100 g",38,"Frutas"],
+  ["Mamey","100 g",47,"Frutas"],
+  ["Icaco","100 g",47,"Frutas"],
+  ["Mamón (mamoncillo)","100 g",77,"Frutas"],
+  ["Tamarindo (pulpa)","100 g",272,"Frutas"],
   ["Café negro sin azúcar","1 taza",5,"Bebidas"],
   ["Café con leche y azúcar","1 taza",80,"Bebidas"],
   ["Agua dulce","1 taza",120,"Bebidas"],
@@ -338,7 +352,15 @@ const PESOS = {
   "Frijoles negros": {k100:132}, "Garbanzos": {k100:164, gt:164}, "Lentejas": {k100:116, gt:198},
   "Chuleta de cerdo": {k100:209}, "Chayote cocido": {k100:24, gt:160}, "Zanahoria": {k100:41, gt:120},
   "Ensalada verde sin aderezo": {k100:14, gt:72}, "Guayaba": {k100:67},
-  "Guanábana (pulpa)": {gt:225}, "Maracuyá (pulpa)": {gt:236}, "Coco fresco rallado": {gt:80}, "Nance": {gt:112}
+  "Guanábana (pulpa)": {gt:225}, "Maracuyá (pulpa)": {gt:236}, "Coco fresco rallado": {gt:80}, "Nance": {gt:112},
+  // Tabla de Composición de Alimentos de Centroamérica (INCAP 1996, primera sección): calorías por 100 g
+  "Granadilla": {k100:94}, "Tortilla de maíz": {k100:204}, "Tortilla de harina": {k100:325},
+  "Pan blanco": {k100:267}, "Pan dulce": {k100:315}, "Frijoles molidos": {k100:107},
+  "Papa cocida": {k100:86}, "Puré de papa": {k100:106}, "Papas fritas": {k100:315}, "Elote cocido": {k100:108},
+  "Tamal asado": {k100:217}, "Leche entera": {k100:65}, "Leche descremada": {k100:50}, "Agua de pipa": {k100:15},
+  "Galletas de soda": {k100:434}, "Galletas dulces": {k100:478}, "Bolsita de papitas": {k100:471},
+  "Hamburguesa": {k100:254}, "Helado": {k100:201}, "Chocolate": {k100:513}, "Cerveza": {k100:41},
+  "Aderezo o mayonesa": {k100:390}
 };
 const $ = id => document.getElementById(id);
 const hoy = new Date().toISOString().slice(0,10);
