@@ -78,6 +78,12 @@
   .semana .bar { width:70%; background:var(--oro); border-radius:5px 5px 0 0; min-height:2px; }
   .semana .bar.pasado { background:#d9534f; }
   .semana .col.hoy { color:var(--oro); font-weight:700; }
+  .macros { display:grid; gap:6px; margin:4px 0 8px; }
+  .macro { display:grid; grid-template-columns:7.5em 1fr 6.5em; gap:8px; align-items:center; font-size:.85rem; }
+  .macro .barra { margin:0; height:9px; }
+  .macro span:last-child { color:var(--suave); text-align:right; }
+  .mis-metas { margin:4px 0 6px; }
+  .mis-metas summary { color:var(--oro); cursor:pointer; font-size:.9rem; padding:4px 0; }
 </style>
 </head>
 <body>
@@ -125,7 +131,11 @@
         <div class="cifra"><b id="r-prot">0 g</b><span>proteína al día</span></div>
         <div class="cifra"><b id="r-agua">0 L</b><span>agua al día</span></div>
       </div>
-      <p class="nota">Es un cálculo aproximado (fórmula Mifflin-St Jeor). Cada cuerpo es distinto: si tenés una enfermedad, estás embarazada o tomás medicamentos, consultá a un profesional.</p>
+      <div class="cifras" style="grid-template-columns:1fr 1fr;margin-top:8px">
+        <div class="cifra"><b id="r-carb">0 g</b><span>carbohidratos al día</span></div>
+        <div class="cifra"><b id="r-gras">0 g</b><span>grasa al día</span></div>
+      </div>
+      <p class="nota">La grasa es el 25 % de tus calorías (lo recomendado va de 20 a 35 %) y los carbohidratos son el resto. Es un cálculo aproximado (fórmula Mifflin-St Jeor). Cada cuerpo es distinto: si tenés una enfermedad, estás embarazada o tomás medicamentos, consultá a un profesional.</p>
       <div class="ofertas" id="ofertas">
         <a class="oferta" id="oferta-plan" target="_blank" rel="noopener" href="#"><b>🍽️ Quiero mi plan de comidas a mi medida</b><span>Juan Brenes te arma el plan con tus números y comida tica. Tocá y te escribe.</span></a>
         <a class="oferta" id="oferta-supl" target="_blank" rel="noopener" href="#"><b>💪 ¿Te cuesta llegar a tu proteína?</b><span>Pedile a Juan Brenes los suplementos que te recomienda para tu meta.</span></a>
@@ -142,6 +152,23 @@
     </div>
     <div class="barra" id="barra"><div></div></div>
     <p id="texto-barra" style="margin:0 0 8px">Llevás <b>0</b> calorías.</p>
+    <div class="macros" id="macros"></div>
+    <p class="nota" id="aviso-macros" style="display:none"></p>
+    <details class="mis-metas" id="mis-metas">
+      <summary>Cambiar mis metas</summary>
+      <div class="fila">
+        <div><label for="m-cal">Calorías</label><input id="m-cal" type="number" min="800" max="6000" step="10"></div>
+        <div><label for="m-p">Proteína (g)</label><input id="m-p" type="number" min="0" max="400"></div>
+      </div>
+      <div class="fila">
+        <div><label for="m-c">Carbohidratos (g)</label><input id="m-c" type="number" min="0" max="900"></div>
+        <div><label for="m-g">Grasa (g)</label><input id="m-g" type="number" min="0" max="300"></div>
+      </div>
+      <div class="botones-dia">
+        <button id="m-guardar">Guardar mis metas</button>
+        <button id="m-calculo">Usar las del cálculo</button>
+      </div>
+    </details>
     <div id="lista-dia"></div>
     <div class="botones-dia">
       <button id="copiar-ayer">📋 Copiar lo del día anterior</button>
@@ -155,7 +182,7 @@
 
   <section>
     <h2>3. Tu semana</h2>
-    <div class="cifras" id="semana-cifras"></div>
+    <div class="cifras" id="semana-cifras" style="grid-template-columns:1fr 1fr"></div>
     <div class="semana" id="semana"></div>
     <p class="nota">Tu diario se guarda solo en este celular, día por día. Si cambiás de celular, guardá una copia aquí y cargala en el nuevo.</p>
     <div class="botones-dia">
@@ -404,6 +431,107 @@ const PESOS = {
   "Hamburguesa": {k100:254}, "Helado": {k100:201}, "Chocolate": {k100:513}, "Cerveza": {k100:41},
   "Aderezo o mayonesa": {k100:390}
 };
+// Proteína, carbohidratos y grasa por 100 g: Tabla de Composición de Alimentos de Centroamérica (INCAP 1996).
+// r:1 = el dato es del alimento crudo o seco; se reparte según las calorías.
+const MACROS = {
+  "Huevo cocido": {k:158, p:12.1, c:1.2, g:11.1},
+  "Huevo frito": {k:180, p:11.7, c:1.1, g:13.9},
+  "Huevo revuelto (con yema)": {k:212, p:13.8, c:2.1, g:16.2},
+  "Claras revueltas sin aceite (sin yema)": {k:53, p:11.0, c:1.0, g:0.2},
+  "Tortilla de maíz": {k:204, p:5.4, c:44.9, g:1.0},
+  "Tortilla de harina": {k:325, p:8.7, c:55.6, g:7.1},
+  "Pan blanco": {k:267, p:8.2, c:49.5, g:3.6},
+  "Pan integral": {k:246, p:9.7, c:46.1, g:4.2},
+  "Pan dulce": {k:315, p:7.7, c:65.9, g:4.1},
+  "Queso tierno": {k:264, p:17.5, c:3.3, g:20.1},
+  "Queso amarillo": {k:375, p:22.1, c:1.6, g:31.3},
+  "Salchichón": {k:316, p:11.7, c:2.8, g:28.3},
+  "Mortadela": {k:311, p:16.4, c:3.0, g:25.4},
+  "Jamón de pavo": {k:147, p:18.7, c:0.5, g:7.2},
+  "Salchicha": {k:320, p:11.3, c:2.5, g:29.1},
+  "Arroz blanco": {k:360, p:6.6, c:79.3, g:0.6, r:1},
+  "Arroz integral": {k:357, p:7.2, c:77.6, g:1.5, r:1},
+  "Frijoles negros": {k:343, p:22.7, c:61.6, g:1.6, r:1},
+  "Frijoles rojos": {k:344, p:23.2, c:60.3, g:2.2, r:1},
+  "Frijoles molidos": {k:107, p:6.2, c:18.5, g:1.1},
+  "Garbanzos": {k:364, p:18.2, c:61.1, g:6.2, r:1},
+  "Lentejas": {k:340, p:23.7, c:60.7, g:1.3, r:1},
+  "Papa cocida": {k:86, p:1.7, c:20.0, g:0.1},
+  "Puré de papa": {k:106, p:1.9, c:16.7, g:4.2},
+  "Papas fritas": {k:315, p:4.0, c:39.6, g:16.6},
+  "Yuca cocida": {k:121, p:1.0, c:28.2, g:0.6, r:1},
+  "Plátano verde cocido": {k:132, p:1.2, c:35.3, g:0.1, r:1},
+  "Maduro cocido o al horno": {k:122, p:1.0, c:32.3, g:0.3, r:1},
+  "Elote cocido": {k:108, p:3.3, c:25.1, g:1.3},
+  "Pechuga de pollo a la plancha": {k:151, p:29.0, c:0.0, g:3.0},
+  "Pollo asado con piel": {k:239, p:27.3, c:0.0, g:13.6},
+  "Pollo frito": {k:269, p:28.6, c:3.1, g:14.9},
+  "Bistec de res": {k:195, p:30.4, c:0.0, g:7.2},
+  "Chuleta de cerdo": {k:259, p:26.6, c:0.0, g:16.1},
+  "Camarones empanizados": {k:277, p:11.5, c:24.4, g:15.2},
+  "Atún en agua": {k:127, p:28.0, c:0.0, g:0.8},
+  "Sardina en salsa de tomate": {k:178, p:16.3, c:0.0, g:12.0},
+  "Tamal asado": {k:217, p:2.8, c:49.5, g:0.9},
+  "Ensalada verde sin aderezo": {k:13, p:1.0, c:2.7, g:0.1},
+  "Aguacate": {k:154, p:1.7, c:4.4, g:15.8},
+  "Chayote cocido": {k:24, p:0.6, c:5.1, g:0.5},
+  "Brócoli cocido": {k:29, p:3.0, c:5.6, g:0.3},
+  "Zanahoria": {k:41, p:0.9, c:9.4, g:0.1},
+  "Pepino": {k:15, p:0.7, c:3.4, g:0.1},
+  "Aderezo o mayonesa": {k:390, p:0.9, c:23.9, g:33.4},
+  "Banano": {k:97, p:1.2, c:25.5, g:0.1},
+  "Papaya": {k:32, p:0.5, c:8.3, g:0.1},
+  "Piña": {k:52, p:0.4, c:13.7, g:0.2},
+  "Mango": {k:59, p:0.5, c:15.4, g:0.2},
+  "Sandía": {k:22, p:0.5, c:5.3, g:0.1},
+  "Melón": {k:35, p:0.9, c:8.4, g:0.3},
+  "Naranja": {k:42, p:0.8, c:10.5, g:0.2},
+  "Manzana": {k:59, p:0.2, c:15.2, g:0.4},
+  "Guayaba": {k:68, p:1.1, c:16.4, g:0.6},
+  "Granadilla": {k:94, p:2.4, c:17.3, g:2.8},
+  "Fresas": {k:36, p:0.8, c:8.5, g:0.3},
+  "Pejibaye": {k:196, p:2.6, c:41.7, g:4.4, r:1},
+  "Ciruela": {k:47, p:0.6, c:11.9, g:0.2},
+  "Mora": {k:57, p:1.2, c:13.2, g:0.6},
+  "Cas": {k:48, p:1.2, c:10.4, g:0.8},
+  "Carambola": {k:36, p:0.5, c:8.8, g:0.3},
+  "Uvas": {k:63, p:0.6, c:17.1, g:0.3},
+  "Pera": {k:59, p:0.4, c:15.1, g:0.4},
+  "Mandarina": {k:43, p:0.7, c:10.9, g:0.2},
+  "Kiwi": {k:61, p:1.0, c:14.9, g:0.4},
+  "Melocotón": {k:43, p:0.7, c:11.1, g:0.1},
+  "Manzana de agua (yumplón)": {k:62, p:0.5, c:13.3, g:0.2},
+  "Guanábana (pulpa)": {k:60, p:1.0, c:14.9, g:0.4},
+  "Maracuyá (pulpa)": {k:97, p:2.2, c:23.4, g:0.7},
+  "Coco fresco rallado": {k:308, p:3.8, c:4.8, g:33.2},
+  "Nance": {k:66, p:0.9, c:14.4, g:1.3},
+  "Jocote": {k:70, p:0.8, c:13.8, g:2.1},
+  "Marañón (fruta)": {k:46, p:0.8, c:11.6, g:0.2},
+  "Zapote": {k:121, p:1.7, c:31.1, g:0.4},
+  "Pitahaya": {k:54, p:1.4, c:13.2, g:0.4},
+  "Naranjilla (pulpa)": {k:28, p:0.7, c:6.8, g:0.1},
+  "Guaba (pulpa)": {k:60, p:1.0, c:15.5, g:0.1},
+  "Caimito": {k:68, p:0.8, c:14.5, g:1.6},
+  "Anona": {k:97, p:1.8, c:24.9, g:0.1},
+  "Limón dulce": {k:32, p:0.4, c:7.0, g:1.4},
+  "Toronja": {k:38, p:0.6, c:9.6, g:0.2},
+  "Mamey": {k:47, p:0.6, c:12.1, g:0.2},
+  "Icaco": {k:47, p:0.4, c:12.4, g:0.1},
+  "Mamón (mamoncillo)": {k:77, p:1.1, c:19.9, g:0.2},
+  "Tamarindo (pulpa)": {k:272, p:3.1, c:71.8, g:0.4},
+  "Agua de pipa": {k:15, p:0.2, c:3.8, g:0.0},
+  "Leche entera": {k:65, p:3.3, c:5.2, g:3.5},
+  "Leche descremada": {k:50, p:3.3, c:4.8, g:1.9},
+  "Cerveza": {k:41, p:0.3, c:3.7, g:0.0},
+  "Yogur con azúcar": {k:99, p:4.0, c:18.6, g:1.1},
+  "Galletas de soda": {k:434, p:9.2, c:71.5, g:11.8},
+  "Galletas dulces": {k:478, p:5.1, c:67.9, g:21.1},
+  "Maní": {k:572, p:26.5, c:22.0, g:46.7},
+  "Bolsita de papitas": {k:471, p:7.1, c:66.9, g:20.8},
+  "Chocolate": {k:513, p:6.9, c:59.3, g:30.6},
+  "Helado": {k:201, p:3.5, c:23.6, g:11.0},
+  "Hamburguesa": {k:254, p:11.7, c:24.8, g:12.3}
+};
 const $ = id => document.getElementById(id);
 // Fecha del celular (no la de Greenwich), para que el día cambie a medianoche en Costa Rica
 const fechaTxt = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -505,7 +633,13 @@ function calcular() {
   const prot = Math.round(peso * (meta < 0 ? 2 : 1.6));
   const agua = (peso * 0.035).toFixed(1);
   estado.datos = {sexo,edad,peso,altura,actividad:$("actividad").value,meta:$("meta").value};
-  estado.metaCal = cal; guardar();
+  estado.metaCal = cal;
+  const delCalculo = metasDelCalculo(cal, prot);
+  estado.metasCalculo = delCalculo;
+  if (!estado.metasPropias) estado.metas = delCalculo;
+  guardar();
+  $("r-carb").textContent = delCalculo.c + " g";
+  $("r-gras").textContent = delCalculo.g + " g";
   $("r-cal").textContent = cal.toLocaleString("es-CR");
   $("r-prot").textContent = prot + " g";
   $("r-agua").textContent = agua + " L";
@@ -561,6 +695,20 @@ function pintarComidas() {
   if (!hay) $("comidas").innerHTML = '<p class="nota">No encontré esa comida. Probá con otra palabra.</p>';
 }
 
+// Proteína, carbohidratos y grasa de lo que se anotó (null si no hay dato comprobado)
+function macrosDe(x) {
+  const m = MACROS[x.n], c = POR_NOMBRE[x.n];
+  if (!m || !c) return null;
+  const kg = leerPorcion(c).kg;
+  const f = (!m.r && kg) ? (x.k / kg) / 100 : x.k / m.k;
+  return {p: m.p * f, c: m.c * f, g: m.g * f};
+}
+const metas = () => estado.metas || null;
+function metasDelCalculo(cal, prot) {
+  const g = Math.round(cal * 0.25 / 9);
+  return {cal, p: prot, g, c: Math.max(0, Math.round((cal - prot*4 - g*9) / 4))};
+}
+const g1 = v => (Math.round(v*10)/10).toLocaleString("es-CR");
 const nombreDia = t => {
   if (t === hoy) return "Hoy";
   if (t === sumarDias(hoy,-1)) return "Ayer";
@@ -584,14 +732,16 @@ function pintarDia() {
     items.forEach(([x,pos]) => {
       const c = POR_NOMBRE[x.n];
       const d = document.createElement("div"); d.className = "comida";
-      d.innerHTML = `<div>${c[0]}<small>${textoCantidad(c, x.q, x.u)} · ${n(x.k)} cal</small></div>`;
+      const mm = macrosDe(x);
+      const mt = mm ? `Prot ${g1(mm.p)} g · Carb ${g1(mm.c)} g · Grasa ${g1(mm.g)} g` : "Prot — · Carb — · Grasa —";
+      d.innerHTML = `<div>${c[0]}<small>${textoCantidad(c, x.q, x.u)} · ${n(x.k)} cal</small><small>${mt}</small></div>`;
       const b = document.createElement("button"); b.textContent = "Quitar";
       b.onclick = () => { lista.splice(pos,1); guardar(); pintarDia(); };
       d.appendChild(b); $("lista-dia").appendChild(d);
     });
   });
   if (!lista.length) $("lista-dia").innerHTML = `<p class="nota">${diaVista === hoy ? "Todavía no has anotado nada hoy." : "Ese día no anotaste nada."}</p>`;
-  const meta = estado.metaCal;
+  const meta = metas() ? metas().cal : estado.metaCal;
   const barra = $("barra");
   const llevas = diaVista === hoy ? "Llevás" : "Comiste";
   if (meta) {
@@ -604,18 +754,34 @@ function pintarDia() {
     barra.firstElementChild.style.width = "0";
     $("texto-barra").innerHTML = `${llevas} <b>${n(total)}</b> calorías. Calculá tus datos arriba para ver tu meta.`;
   }
+  // Barras de proteína, carbohidratos y grasa
+  const sum = {p:0, c:0, g:0}; let sinDato = 0;
+  lista.forEach(x => { const mm = macrosDe(x); if (mm) { sum.p += mm.p; sum.c += mm.c; sum.g += mm.g; } else sinDato++; });
+  const mt = metas();
+  $("macros").innerHTML = [["p","Proteína"],["c","Carbohidratos"],["g","Grasa"]].map(([k,t]) => {
+    const v = Math.round(sum[k]), obj = mt ? mt[k] : 0;
+    const pct = obj ? Math.min(100, v/obj*100) : 0;
+    return `<div class="macro"><span>${t}</span><div class="barra${obj && v > obj*1.1 ? " pasado" : ""}"><div style="width:${pct}%"></div></div>` +
+      `<span>${n(v)}${obj ? " de " + n(obj) : ""} g</span></div>`;
+  }).join("");
+  $("aviso-macros").style.display = sinDato ? "" : "none";
+  $("aviso-macros").textContent = sinDato ? `${sinDato === 1 ? "Una comida no tiene" : sinDato + " comidas no tienen"} todavía el dato de proteína, carbohidratos y grasa, así que esos totales pueden quedar cortos (las calorías sí están completas).` : "";
+  if (mt) { $("m-cal").value = mt.cal; $("m-p").value = mt.p; $("m-c").value = mt.c; $("m-g").value = mt.g; }
   pintarSemana();
 }
 
 function pintarSemana() {
-  const meta = estado.metaCal;
+  const meta = metas() ? metas().cal : estado.metaCal;
   const dias = [...Array(7)].map((_,k) => sumarDias(diaVista, k-6));
   const totales = dias.map(totalDia);
   const conDatos = totales.filter(x => x > 0);
   const prom = conDatos.length ? Math.round(conDatos.reduce((a,b)=>a+b,0) / conDatos.length) : 0;
   const enMeta = meta ? totales.filter(x => x > 0 && x <= meta).length : null;
+  const protDias = dias.filter(t => totalDia(t) > 0).map(t => (diario.dias[t] || []).reduce((a,x) => { const mm = macrosDe(x); return a + (mm ? mm.p : 0); }, 0));
+  const protProm = protDias.length ? Math.round(protDias.reduce((a,b)=>a+b,0) / protDias.length) : 0;
   $("semana-cifras").innerHTML =
     `<div class="cifra"><b>${n(prom)}</b><span>calorías promedio</span></div>` +
+    `<div class="cifra"><b>${n(protProm)} g</b><span>proteína promedio</span></div>` +
     `<div class="cifra"><b>${conDatos.length} de 7</b><span>días anotados</span></div>` +
     (meta ? `<div class="cifra"><b>${enMeta}</b><span>días dentro de tu meta</span></div>` : "");
   const tope = Math.max(meta || 0, ...totales, 1);
@@ -635,7 +801,7 @@ function copiarAnterior() {
 }
 
 function exportar() {
-  const datos = {app:"Calorías Ticas", guardado:new Date().toISOString(), datos:estado.datos || null, metaCal:estado.metaCal || null, dias:diario.dias};
+  const datos = {app:"Calorías Ticas", guardado:new Date().toISOString(), datos:estado.datos || null, metaCal:estado.metaCal || null, metas:estado.metas || null, dias:diario.dias};
   const a = document.createElement("a");
   const [y,m,d] = hoy.split("-");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(datos)], {type:"application/json"}));
@@ -656,6 +822,7 @@ function importar(archivo) {
         d.dias[t].forEach(x => { if (x && POR_NOMBRE[x.n] && !hay.has(firma(x))) ya.push(x); });
       });
       if (!estado.datos && d.datos) { estado.datos = d.datos; estado.metaCal = d.metaCal; }
+      if (!estado.metas && d.metas) { estado.metas = d.metas; estado.metasPropias = true; }
       limpiarDiario(); guardar();
       if (estado.datos) { for (const k in estado.datos) if ($(k)) $(k).value = estado.datos[k]; calcular(); }
       else pintarDia();
@@ -669,6 +836,17 @@ $("dia-antes").onclick = () => { diaVista = sumarDias(diaVista, -1); pintarDia()
 $("dia-despues").onclick = () => { if (diaVista < hoy) { diaVista = sumarDias(diaVista, 1); pintarDia(); } };
 $("ir-hoy").onclick = () => { diaVista = hoy; pintarDia(); };
 $("copiar-ayer").onclick = copiarAnterior;
+$("m-guardar").onclick = () => {
+  const v = id => Math.round(+$(id).value);
+  const nuevas = {cal:v("m-cal"), p:v("m-p"), c:v("m-c"), g:v("m-g")};
+  if (!(nuevas.cal >= 800)) { alert("Poné tu meta de calorías (por lo menos 800)."); return; }
+  estado.metas = nuevas; estado.metasPropias = true; guardar(); pintarDia();
+  $("mis-metas").open = false;
+};
+$("m-calculo").onclick = () => {
+  if (!estado.metasCalculo) { alert("Primero calculá tus datos arriba."); return; }
+  estado.metas = estado.metasCalculo; estado.metasPropias = false; guardar(); pintarDia();
+};
 $("exportar").onclick = exportar;
 $("importar").onclick = () => $("archivo").click();
 $("archivo").onchange = e => { if (e.target.files[0]) importar(e.target.files[0]); e.target.value = ""; };
