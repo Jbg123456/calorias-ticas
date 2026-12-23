@@ -273,8 +273,8 @@ const COMIDAS = [
   ["Pollo frito","1 pieza",280,"Carnes, pollo y pescado"],
   ["Bistec de res","100 g",220,"Carnes, pollo y pescado"],
   ["Bistec encebollado","100 g",230,"Carnes, pollo y pescado"],
-  ["Carne en salsa","1/2 taza",220,"Carnes, pollo y pescado"],
-  ["Carne mechada","1/2 taza",200,"Carnes, pollo y pescado"],
+  ["Carne en salsa","1/2 taza (128 g)",147,"Carnes, pollo y pescado"],
+  ["Carne mechada","1/2 taza (67 g)",137,"Carnes, pollo y pescado"],
   ["Carne molida","1/2 taza",230,"Carnes, pollo y pescado"],
   ["Chuleta de cerdo","1 unidad",250,"Carnes, pollo y pescado"],
   ["Chuleta ahumada","1 unidad (100 g)",152,"Carnes, pollo y pescado"],
@@ -285,7 +285,7 @@ const COMIDAS = [
   ["Atún en agua","1 lata",120,"Carnes, pollo y pescado"],
   ["Atún en aceite","1 lata",190,"Carnes, pollo y pescado"],
   ["Sardina en salsa de tomate","1 lata",200,"Carnes, pollo y pescado"],
-  ["Ceviche","1/2 taza",90,"Carnes, pollo y pescado"],
+  ["Ceviche","1/2 taza (125 g)",79,"Carnes, pollo y pescado"],
   ["Salchicha","1 unidad",150,"Carnes, pollo y pescado"],
   ["Casado completo","1 plato",800,"Platos típicos"],
   ["Casado con pescado a la plancha","1 plato",650,"Platos típicos"],
@@ -429,7 +429,11 @@ const PESOS = {
   "Tamal asado": {k100:217}, "Leche entera": {k100:65}, "Leche descremada": {k100:50}, "Agua de pipa": {k100:15},
   "Galletas de soda": {k100:434}, "Galletas dulces": {k100:478}, "Bolsita de papitas": {k100:471},
   "Hamburguesa": {k100:254}, "Helado": {k100:201}, "Chocolate": {k100:513}, "Cerveza": {k100:41},
-  "Aderezo o mayonesa": {k100:390}
+  "Aderezo o mayonesa": {k100:390},
+  // USDA, base de encuestas (FNDDS): carne guisada (FDC 2706372), ceviche (FDC 2706463),
+  // ropa vieja / carne ripiada y huevo revuelto con tomate
+  "Carne en salsa": {k100:115, gt:255}, "Ceviche": {k100:63, gt:250},
+  "Carne mechada": {k100:205, gt:133}, "Huevos revueltos con tomate y cebolla": {k100:117}
 };
 // Proteína, carbohidratos y grasa por 100 g: Tabla de Composición de Alimentos de Centroamérica (INCAP 1996).
 // r:1 = el dato es del alimento crudo o seco; se reparte según las calorías.
@@ -530,7 +534,10 @@ const MACROS = {
   "Bolsita de papitas": {k:471, p:7.1, c:66.9, g:20.8},
   "Chocolate": {k:513, p:6.9, c:59.3, g:30.6},
   "Helado": {k:201, p:3.5, c:23.6, g:11.0},
-  "Hamburguesa": {k:254, p:11.7, c:24.8, g:12.3}
+  "Hamburguesa": {k:254, p:11.7, c:24.8, g:12.3},
+  // USDA (FNDDS), mismas fuentes que sus gramos
+  "Carne en salsa": {k:115, p:10.8, c:2.52, g:6.62}, "Ceviche": {k:63, p:10.5, c:3.58, g:0.76},
+  "Carne mechada": {k:205, p:18.24, c:3.64, g:12.68}, "Huevos revueltos con tomate y cebolla": {k:117, p:7.15, c:2.84, g:8.51}
 };
 const $ = id => document.getElementById(id);
 // Fecha del celular (no la de Greenwich), para que el día cambie a medianoche en Costa Rica
