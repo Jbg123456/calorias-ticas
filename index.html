@@ -1034,11 +1034,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 // Fuerza escondida: solo aparece en el celular que abrió un link con #fuerza (se recuerda en ese celular).
 (function(){
   try {
-    if (/fuerza/i.test(location.hash + location.search)) localStorage.setItem("ticasFuerzaOn", "1");
+    if (/fuerza|rutina=|plan=/i.test(location.hash + location.search)) localStorage.setItem("ticasFuerzaOn", "1");
     if (localStorage.getItem("ticasFuerzaOn") !== "1") return;
   } catch (e) { return; }
   document.getElementById("vistas").hidden = false;
-  var sc = document.createElement("script"); sc.src = "fuerza.js"; document.body.appendChild(sc);
+  ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f; sc.async = false; document.body.appendChild(sc); });
 })();
 </script>
 </body>

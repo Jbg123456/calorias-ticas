@@ -395,13 +395,14 @@ function pintarTodo() { pintarSeries(); pintarRecords(); pintarRanking(); }
 // ---------- Cambiar entre Comida y Fuerza ----------
 let wodPedido = false;
 function mostrarVista(v) {
-  $f("vista-comida").hidden = v !== "comida";
-  $f("vista-fuerza").hidden = v !== "fuerza";
+  if (!$f("vista-" + v)) v = "comida";
+  document.querySelectorAll('[id^="vista-"]').forEach(d => d.hidden = d.id !== "vista-" + v);
   document.querySelectorAll("#vistas button").forEach(b => b.classList.toggle("activa", b.dataset.v === v));
   localStorage.setItem("caloriasTicasVista", v);
   if (v === "fuerza") { pintarPerfil(); pintarTodo(); pintarWod(); if (!wodPedido) { wodPedido = true; cargarWod(); } }
 }
 document.querySelectorAll("#vistas button").forEach(b => b.onclick = () => { mostrarVista(b.dataset.v); window.scrollTo(0, 0); });
-const pedida = /fuerza/i.test(location.hash + location.search) ? "fuerza" : (localStorage.getItem("caloriasTicasVista") || "comida");
+const pista = location.hash + location.search;
+const pedida = /rutina=|musculacion/i.test(pista) ? "musculacion" : /fuerza/i.test(pista) ? "fuerza" : (localStorage.getItem("caloriasTicasVista") || "comida");
 mostrarVista(pedida);
 })();
