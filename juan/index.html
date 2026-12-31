@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encender Fuerza · Calorías Ticas</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#0d0d0d; color:#f2f2f2; text-align:center; padding:40px 20px; }
+  h1 { color:#CAA356; font-size:1.5rem; }
+  a { display:inline-block; margin-top:18px; background:#CAA356; color:#0d0d0d; text-decoration:none; font-weight:700; padding:14px 22px; border-radius:10px; font-size:1.1rem; }
+  p { color:#a8a8a8; }
+</style>
+</head>
+<body>
+<h1>💪 Listo, Juan</h1>
+<p id="msg">Encendiendo Fuerza y Músculo en este celular…</p>
+<a href="../?v=26#fuerza" id="abrir">Abrir la app con Fuerza</a>
+<script>
+try {
+  localStorage.setItem("ticasFuerzaOn", "1");
+  localStorage.setItem("ticasCoach", "1");
+  localStorage.setItem("caloriasTicasVista", "fuerza");
+  document.getElementById("msg").textContent = "✅ Fuerza y Músculo quedaron encendidos en este celular.";
+} catch (e) {
+  document.getElementById("msg").textContent = "Este navegador no deja guardar. Abrí este link en Chrome.";
+}
+setTimeout(function () { location.replace("../?v=26#fuerza"); }, 1500);
+</script>
+</body>
+</html>
