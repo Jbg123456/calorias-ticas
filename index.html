@@ -360,7 +360,7 @@
     <div class="guia-instalar" id="guia-instalar2"></div>
   </section>
 </main>
-<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.<br><span id="version" style="font-size:.7rem;opacity:.6">versión 27</span></footer>
+<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.<br><span id="version" style="font-size:.7rem;opacity:.6">versión 28</span></footer>
 
 <script>
 const COMIDAS = [
@@ -1043,7 +1043,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   function encender() {
     if (listo) return; listo = true;
     document.getElementById("vistas").hidden = false;
-    ["musculacion.js", "fuerza.js", "plan.js", "extras.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=27"; sc.async = false; document.body.appendChild(sc); });
+    ["musculacion.js", "fuerza.js", "plan.js", "extras.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=28"; sc.async = false; document.body.appendChild(sc); });
   }
   function marcar(vista) {
     try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}
@@ -1052,7 +1052,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   function revisar() {
     var pista = location.hash + location.search;
     if (/apagar-fuerza/i.test(pista)) { try { localStorage.removeItem("ticasFuerzaOn"); localStorage.removeItem("ticasCoach"); localStorage.setItem("caloriasTicasVista", "comida"); } catch (e) {} if (listo) location.replace(location.pathname); return; }
-    if (/fuerza|rutina=|plan=/i.test(pista)) marcar();
+    if (/fuerza|rutina=|plan=|asistencia=/i.test(pista)) marcar();
   }
   revisar();
   window.addEventListener("hashchange", revisar);

@@ -392,6 +392,52 @@ $f("cw-publicar").onclick = async () => {
 
 function pintarTodo() { pintarSeries(); pintarRecords(); pintarRanking(); }
 
+// ---------- Asistencia con QR (Ruta de la Constancia) ----------
+// Juan muestra el QR del día en su celular; el cliente lo escanea con la cámara y queda marcada su asistencia en la hoja de Google.
+const esCoachLocal = () => localStorage.getItem("ticasCoach") === "1";
+const DIR_APP = location.origin + location.pathname.replace(/[^\/]*$/, "");
+function cajaAsistencia() {
+  const v = $f("vista-fuerza"); if (!v || $f("as-caja")) return;
+  const d = document.createElement("section");
+  d.className = "tarjeta"; d.id = "as-caja";
+  d.innerHTML = '<h2>📍 Asistencia de hoy</h2><p class="nota" id="as-msg"></p><button class="btn-oro" id="as-marcar" hidden>Marcar mi asistencia</button>' +
+    (esCoachLocal() ? '<details id="as-coach"><summary>Solo Juan: QR de asistencia de hoy</summary><p class="nota">Ponelo en la pantalla o impreso en la entrada. Cambia solo cada día, así nadie lo usa desde la casa.</p><button class="btn-oro" id="as-qr-btn">Mostrar el QR de hoy</button><div id="as-qr" style="background:#fff;border-radius:10px;margin-top:10px;padding:10px;text-align:center" hidden></div></details>' : "");
+  v.insertBefore(d, v.firstChild);
+  const token = (location.hash.match(/asistencia=([A-Za-z0-9_-]{6,20})/) || [])[1];
+  const msg = $f("as-msg");
+  if (token) {
+    msg.textContent = ACTIVO() ? "Escaneaste el QR del Centro. Tocá el botón para marcar que viniste hoy." : "La asistencia con QR se enciende pronto. Por ahora Juan la anota como siempre.";
+    if (ACTIVO()) { const b = $f("as-marcar"); b.hidden = false; b.onclick = () => marcarAsistencia(token, b); }
+  } else if (!esCoachLocal()) { d.hidden = true; }
+  else msg.textContent = "Tus clientes marcan su asistencia escaneando este QR con la cámara del celular.";
+  const q = $f("as-qr-btn"); if (q) q.onclick = mostrarQr;
+}
+async function marcarAsistencia(token, b) {
+  b.disabled = true; $f("as-msg").textContent = "Marcando...";
+  try {
+    const d = await conCodigo({accion: "asistencia", token}, "codigo", "Escribí tu código personal del Centro (te lo da Juan):");
+    if (!d) { b.disabled = false; $f("as-msg").textContent = "Necesitás tu código para marcar."; return; }
+    if (d.ok) { b.hidden = true; $f("as-msg").textContent = (d.ya ? "Ya estabas marcado hoy" : "✅ Listo, " + (d.nombre || "") + ": asistencia marcada") + (d.mes ? ". Llevás " + d.mes + " días este mes en la Ruta de la Constancia." : "."); history.replaceState(null, "", location.pathname + "#fuerza"); }
+    else { b.disabled = false; $f("as-msg").textContent = d.error === "token" ? "Ese QR ya no sirve (es de otro día). Escaneá el de hoy en el Centro." : d.error === "codigo" ? "Ese código no es o no está activo. Pedíselo a Juan." : "No se pudo marcar. Probá otra vez en un rato."; }
+  } catch (e) { b.disabled = false; $f("as-msg").textContent = "No hay internet. Probá otra vez en un rato."; }
+}
+function cargarLibQr() {
+  return new Promise((ok, mal) => { if (window.qrcode) return ok(); const s = document.createElement("script"); s.src = "qrcode.js?v=28"; s.onload = ok; s.onerror = mal; document.body.appendChild(s); });
+}
+async function mostrarQr() {
+  const caja = $f("as-qr");
+  if (!ACTIVO()) { alert("El QR se enciende el domingo, cuando conectemos tu Google."); return; }
+  try {
+    const d = await conCodigo({accion: "qrHoy"}, "codigoCoach", "Código de coach:");
+    if (!d || !d.ok) { alert(d && d.error === "codigo" ? "Ese código de coach no es." : "No se pudo sacar el QR. Probá otra vez."); return; }
+    await cargarLibQr();
+    const qr = qrcode(0, "M"); qr.addData(DIR_APP + "#asistencia=" + d.token); qr.make();
+    caja.innerHTML = qr.createSvgTag({cellSize: 8, margin: 2, scalable: true}) + '<p style="color:#000;margin:6px 0 0;font-weight:700">Asistencia ' + fechaLinda(hoy) + "</p>";
+    caja.querySelector("svg").style.width = "100%"; caja.hidden = false;
+  } catch (e) { alert("No hay internet. Probá otra vez."); }
+}
+cajaAsistencia();
+
 // ---------- Cambiar entre Comida y Fuerza ----------
 let wodPedido = false;
 function mostrarVista(v) {
@@ -403,6 +449,6 @@ function mostrarVista(v) {
 }
 document.querySelectorAll("#vistas button").forEach(b => b.onclick = () => { mostrarVista(b.dataset.v); window.scrollTo(0, 0); });
 const pista = location.hash + location.search;
-const pedida = /plan=/i.test(pista) ? "comida" : /rutina=|musculacion/i.test(pista) ? "musculacion" : /fuerza/i.test(pista) ? "fuerza" : (localStorage.getItem("caloriasTicasVista") || "comida");
+const pedida = /plan=/i.test(pista) ? "comida" : /rutina=|musculacion/i.test(pista) ? "musculacion" : /fuerza|asistencia=/i.test(pista) ? "fuerza" : (localStorage.getItem("caloriasTicasVista") || "comida");
 mostrarVista(pedida);
 })();
