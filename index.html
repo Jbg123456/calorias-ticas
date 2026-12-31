@@ -1037,13 +1037,17 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   function encender() {
     if (listo) return; listo = true;
     document.getElementById("vistas").hidden = false;
-    ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=21"; sc.async = false; document.body.appendChild(sc); });
+    ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=22"; sc.async = false; document.body.appendChild(sc); });
   }
   function marcar(vista) {
     try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}
     encender();
   }
-  function revisar() { if (/fuerza|rutina=|plan=/i.test(location.hash + location.search)) marcar(); }
+  function revisar() {
+    var pista = location.hash + location.search;
+    if (/apagar-fuerza/i.test(pista)) { try { localStorage.removeItem("ticasFuerzaOn"); localStorage.setItem("caloriasTicasVista", "comida"); } catch (e) {} if (listo) location.replace(location.pathname); return; }
+    if (/fuerza|rutina=|plan=/i.test(pista)) marcar();
+  }
   revisar();
   window.addEventListener("hashchange", revisar);
   try { if (localStorage.getItem("ticasFuerzaOn") === "1") encender(); } catch (e) {}
