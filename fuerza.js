@@ -2,12 +2,9 @@
 // Todo se guarda en el celular. El ranking compartido se enciende cuando RANKING tenga sus datos.
 (() => {
 const RANKING = {
-  form: "",      // dirección del formulario que recibe los récords (formResponse)
-  campos: {},    // id de cada pregunta del formulario: apodo, sexo, peso, sentadilla, banca, muerto, dias, progreso, codigo
-  hoja: "",      // id de la hoja donde caen las respuestas
-  codigo: ""     // código del Centro: solo cuentan los récords que lo traen
+  url: ""        // dirección del programa de Google (Apps Script) que guarda el ranking del Centro
 };
-const RANKING_ACTIVO = () => !!(RANKING.form && RANKING.hoja);
+const RANKING_ACTIVO = () => !!RANKING.url;
 
 const EJERCICIOS = [
   ["sentadilla", "Sentadilla"],
@@ -213,28 +210,16 @@ const escapar = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;"
 async function cargarRanking() {
   if (cargando) return; cargando = true;
   try {
-    const r = await fetch(`https://docs.google.com/spreadsheets/d/${RANKING.hoja}/gviz/tq?tqx=out:json`);
-    const t = await r.text();
-    const d = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
-    const cols = d.table.cols.map(c => sinTildes(c.label || ""));
-    const col = nombre => cols.findIndex(c => c.includes(nombre));
-    const ix = {apodo:col("apodo"), sexo:col("sexo"), peso:col("peso"), sentadilla:col("sentadilla"), banca:col("banca"),
-      muerto:col("muerto"), dias:col("dias"), progreso:col("progreso"), codigo:col("codigo")};
-    const celda = (row, k) => ix[k] >= 0 && row.c[ix[k]] ? row.c[ix[k]].v : null;
-    const porPersona = {};
-    d.table.rows.forEach(row => {
-      if (RANKING.codigo && String(celda(row, "codigo") || "").trim().toLowerCase() !== RANKING.codigo.toLowerCase()) return;
-      const apodo = String(celda(row, "apodo") || "").trim().slice(0, 20);
-      if (!apodo) return;
-      const x = {apodo, sexo: String(celda(row, "sexo")).startsWith("M") || celda(row, "sexo") === "m" ? "m" : "h",
-        peso: +celda(row, "peso") || 0, sentadilla: +celda(row, "sentadilla") || 0, banca: +celda(row, "banca") || 0,
-        muerto: +celda(row, "muerto") || 0, dias: +celda(row, "dias") || 0,
-        progreso: celda(row, "progreso") === null || celda(row, "progreso") === "" ? null : +celda(row, "progreso")};
-      x.total = x.sentadilla && x.banca && x.muerto ? r1(x.sentadilla + x.banca + x.muerto) : 0;
-      x.puntos = puntos(x.total, x.peso, x.sexo);
-      porPersona[apodo.toLowerCase()] = x; // la fila más nueva de cada persona manda
-    });
-    filas = Object.values(porPersona);
+    const r = await fetch(RANKING.url + "?accion=ranking");
+    const d = await r.json();
+    filas = (d.filas || []).map(x => {
+      const y = {apodo: String(x.apodo || "").slice(0, 20), sexo: x.sexo === "m" ? "m" : "h", peso: +x.peso || 0,
+        sentadilla: +x.sentadilla || 0, banca: +x.banca || 0, muerto: +x.muerto || 0, dias: +x.dias || 0,
+        progreso: x.progreso === "" || x.progreso == null ? null : +x.progreso};
+      y.total = y.sentadilla && y.banca && y.muerto ? r1(y.sentadilla + y.banca + y.muerto) : 0;
+      y.puntos = puntos(y.total, y.peso, y.sexo);
+      return y;
+    }).filter(x => x.apodo);
   } catch (e) {
     filas = [];
     $f("fz-aviso").textContent = "No se pudo cargar el ranking. Revisá tu internet y volvé a abrir esta parte.";
@@ -247,22 +232,26 @@ $f("fz-subir").onclick = async () => {
   const yo = misDatos();
   if (!fz.perfil.apodo || !yo.peso) { alert("Primero llená tu apodo y tu peso en la parte 1."); return; }
   if (!yo.sentadilla && !yo.banca && !yo.muerto) { alert("Anotá por lo menos una serie de sentadilla, banca o peso muerto."); return; }
-  let codigo = fz.perfil.codigo;
-  if (RANKING.codigo && (codigo || "").toLowerCase() !== RANKING.codigo.toLowerCase()) {
-    codigo = (prompt("Escribí el código del Centro (te lo da Juan en clase):") || "").trim();
-    if (codigo.toLowerCase() !== RANKING.codigo.toLowerCase()) { alert("Ese código no es. Pedíselo a Juan."); return; }
-    fz.perfil.codigo = codigo; guardarFz();
-  }
-  const datos = new URLSearchParams();
-  const c = RANKING.campos;
-  const poner = (k, v) => { if (c[k]) datos.append(c[k], v); };
-  poner("apodo", yo.apodo); poner("sexo", yo.sexo === "m" ? "Mujer" : "Hombre"); poner("peso", yo.peso);
-  poner("sentadilla", yo.sentadilla || ""); poner("banca", yo.banca || ""); poner("muerto", yo.muerto || "");
-  poner("dias", yo.dias); poner("progreso", yo.progreso == null ? "" : yo.progreso); poner("codigo", codigo || "");
+  const enviar = async codigo => {
+    const r = await fetch(RANKING.url, {method: "POST", body: JSON.stringify({accion: "fuerza", codigo,
+      apodo: yo.apodo, sexo: yo.sexo, peso: yo.peso, sentadilla: yo.sentadilla, banca: yo.banca, muerto: yo.muerto,
+      dias: yo.dias, progreso: yo.progreso})});
+    return r.json();
+  };
   try {
-    await fetch(RANKING.form, {method: "POST", mode: "no-cors", body: datos});
-    alert("¡Listo! Tus récords ya van para el ranking del Centro. Pueden tardar un ratito en salir.");
-    filas = null; setTimeout(pintarRanking, 4000);
+    let codigo = fz.perfil.codigo || (prompt("Escribí el código del Centro (te lo da Juan en clase):") || "").trim();
+    if (!codigo) return;
+    let d = await enviar(codigo);
+    if (d.error === "codigo") {
+      codigo = (prompt("Ese código no es. Escribí el código del Centro que te dio Juan:") || "").trim();
+      if (!codigo) return;
+      d = await enviar(codigo);
+    }
+    if (d.ok) {
+      fz.perfil.codigo = codigo; guardarFz();
+      alert("¡Listo! Tus récords ya están en el ranking del Centro.");
+      filas = null; pintarRanking();
+    } else alert(d.error === "codigo" ? "Ese código no es. Pedíselo a Juan." : "No se pudo subir. Probá otra vez en un rato.");
   } catch (e) { alert("No se pudo subir. Revisá tu internet y probá otra vez."); }
 };
 
