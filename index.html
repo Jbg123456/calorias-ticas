@@ -360,7 +360,7 @@
     <div class="guia-instalar" id="guia-instalar2"></div>
   </section>
 </main>
-<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.<br><span id="version" style="font-size:.7rem;opacity:.6">versión 26</span></footer>
+<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.<br><span id="version" style="font-size:.7rem;opacity:.6">versión 27</span></footer>
 
 <script>
 const COMIDAS = [
@@ -1043,7 +1043,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   function encender() {
     if (listo) return; listo = true;
     document.getElementById("vistas").hidden = false;
-    ["musculacion.js", "fuerza.js", "plan.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=26"; sc.async = false; document.body.appendChild(sc); });
+    ["musculacion.js", "fuerza.js", "plan.js", "extras.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=27"; sc.async = false; document.body.appendChild(sc); });
   }
   function marcar(vista) {
     try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}

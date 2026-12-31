@@ -53,7 +53,7 @@ vista.innerHTML = `
     <input id="mu-rut-nombre" maxlength="30" placeholder="Ej: Día A · Pierna">
     <div id="mu-lista"></div>
     <h2 style="margin-top:14px;font-size:1rem">Agregar ejercicio</h2>
-    <label for="mu-ej-n">Ejercicio</label><input id="mu-ej-n" maxlength="40" placeholder="Ej: Prensa de pierna">
+    <label for="mu-ej-n">Ejercicio</label><input id="mu-ej-n" maxlength="40" placeholder="Ej: Sentadilla búlgara con mancuernas">
     <div class="fila">
       <div><label for="mu-ej-m">Músculo principal</label><select id="mu-ej-m">${opcM}</select></div>
       <div><label for="mu-ej-s">Series</label><input id="mu-ej-s" type="number" min="1" max="10" value="3"></div>
