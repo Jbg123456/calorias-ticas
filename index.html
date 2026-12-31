@@ -1037,7 +1037,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   function encender() {
     if (listo) return; listo = true;
     document.getElementById("vistas").hidden = false;
-    ["musculacion.js", "fuerza.js", "plan.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=23"; sc.async = false; document.body.appendChild(sc); });
+    ["musculacion.js", "fuerza.js", "plan.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=24"; sc.async = false; document.body.appendChild(sc); });
   }
   function marcar(vista) {
     try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}

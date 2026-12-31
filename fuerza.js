@@ -403,6 +403,6 @@ function mostrarVista(v) {
 }
 document.querySelectorAll("#vistas button").forEach(b => b.onclick = () => { mostrarVista(b.dataset.v); window.scrollTo(0, 0); });
 const pista = location.hash + location.search;
-const pedida = /rutina=|musculacion/i.test(pista) ? "musculacion" : /fuerza/i.test(pista) ? "fuerza" : (localStorage.getItem("caloriasTicasVista") || "comida");
+const pedida = /plan=/i.test(pista) ? "comida" : /rutina=|musculacion/i.test(pista) ? "musculacion" : /fuerza/i.test(pista) ? "fuerza" : (localStorage.getItem("caloriasTicasVista") || "comida");
 mostrarVista(pedida);
 })();
