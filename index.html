@@ -1038,7 +1038,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
     if (localStorage.getItem("ticasFuerzaOn") !== "1") return;
   } catch (e) { return; }
   document.getElementById("vistas").hidden = false;
-  ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f; sc.async = false; document.body.appendChild(sc); });
+  ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=19"; sc.async = false; document.body.appendChild(sc); });
 })();
 </script>
 </body>
