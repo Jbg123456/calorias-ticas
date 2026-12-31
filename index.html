@@ -360,7 +360,7 @@
     <div class="guia-instalar" id="guia-instalar2"></div>
   </section>
 </main>
-<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.</footer>
+<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Los datos se guardan solo en tu celular.<br><span id="version" style="font-size:.7rem;opacity:.6">versión 25</span></footer>
 
 <script>
 const COMIDAS = [
@@ -1028,7 +1028,13 @@ const instalar = async guia => {
 };
 $("instalar").onclick = () => instalar($("guia-instalar"));
 $("instalar2").onclick = () => instalar($("guia-instalar2"));
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  // Busca la versión nueva cada vez que se abre y, si hay, recarga una sola vez.
+  const habiaControl = !!navigator.serviceWorker.controller; let recargo = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (habiaControl && !recargo) { recargo = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+}
 </script>
 <script>
 // Fuerza escondida: solo aparece en el celular que abrió un link con #fuerza o tocó 5 veces el logo (se recuerda en ese celular).
@@ -1037,7 +1043,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   function encender() {
     if (listo) return; listo = true;
     document.getElementById("vistas").hidden = false;
-    ["musculacion.js", "fuerza.js", "plan.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=24"; sc.async = false; document.body.appendChild(sc); });
+    ["musculacion.js", "fuerza.js", "plan.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=25"; sc.async = false; document.body.appendChild(sc); });
   }
   function marcar(vista) {
     try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}
@@ -1051,9 +1057,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   revisar();
   window.addEventListener("hashchange", revisar);
   try { if (localStorage.getItem("ticasFuerzaOn") === "1") encender(); } catch (e) {}
-  var toques = [], logo = document.querySelector("header img");
+  var toques = [], logo = document.querySelector("header .marca") || document.querySelector("header img");
   if (logo) logo.addEventListener("click", function () {
-    var t = Date.now(); toques = toques.filter(function (x) { return t - x < 4000; }); toques.push(t);
+    var t = Date.now(); toques = toques.filter(function (x) { return t - x < 8000; }); toques.push(t);
     if (toques.length >= 5) { try { localStorage.setItem("ticasCoach", "1"); } catch (e) {} if (!listo) { marcar("fuerza"); window.scrollTo(0, 0); } else location.reload(); }
   });
 })();
