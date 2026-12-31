@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRUEBA · Calorías Ticas — Juan Brenes, Master Health Coach</title>
+<meta name="description" content="Calculadora gratis de calorías con comida tica: gallo pinto, casado, chifrijo y más. Sabé cuánto comer para bajar grasa o subir peso y músculo. Por Juan Brenes, Master Health Coach.">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="../icono-192.jpg">
+<link rel="apple-touch-icon" href="../icono-192.jpg">
+<style>
+  :root { --oro:#CAA356; --negro:#0d0d0d; --gris:#1a1a1a; --gris2:#2a2a2a; --texto:#f2f2f2; --suave:#a8a8a8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--negro); color:var(--texto); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.45; }
+  header { padding:24px 18px 18px; text-align:center; border-bottom:1px solid var(--gris2); }
+  .marca { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:14px; }
+  .marca img { border-radius:12px; }
+  .marca-texto { display:flex; flex-direction:column; text-align:left; line-height:1; font-weight:800; }
+  .juan { color:#fff; font-size:1.25rem; }
+  .brenes { color:#FFEF00; font-size:1.7rem; }
+  .mhc { color:#fff; font-size:.8rem; font-weight:600; margin-top:3px; }
+  header h1 { margin:0; font-size:1.7rem; color:var(--oro); letter-spacing:.5px; }
+  header p { margin:6px 0 0; color:var(--suave); }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  section { background:var(--gris); border:1px solid var(--gris2); border-radius:14px; padding:18px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:1.15rem; color:var(--oro); }
+  label { display:block; font-size:.9rem; color:var(--suave); margin:10px 0 4px; }
+  input, select { width:100%; padding:11px; border-radius:10px; border:1px solid var(--gris2); background:var(--negro); color:var(--texto); font-size:1rem; }
+  .fila { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { cursor:pointer; border:0; border-radius:10px; font-size:1rem; font-weight:600; padding:12px 16px; }
+  .btn-oro { background:var(--oro); color:var(--negro); width:100%; margin-top:14px; }
+  .resultado { display:none; margin-top:16px; }
+  .cifras { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+  .cifra { background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:10px 4px; }
+  .cifra b { display:block; font-size:1.35rem; color:var(--oro); }
+  .cifra span { font-size:.78rem; color:var(--suave); }
+  .nota { font-size:.8rem; color:var(--suave); margin-top:10px; }
+  .comida { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--gris2); gap:8px; }
+  .comida small { color:var(--suave); display:block; }
+  .comida button { background:var(--gris2); color:var(--oro); padding:7px 12px; white-space:nowrap; }
+  .barra { height:12px; background:var(--negro); border-radius:8px; overflow:hidden; border:1px solid var(--gris2); margin:8px 0; }
+  .barra div { height:100%; width:0; background:var(--oro); transition:width .3s; }
+  .barra.pasado div { background:#d9534f; }
+  #lista-dia .comida button { color:#d9534f; }
+  .cta { text-align:center; background:linear-gradient(135deg,#1a1a1a,#2a2410); border-color:var(--oro); }
+  .cta img { border-radius:10px; }
+  .cta a { display:inline-block; margin-top:10px; background:var(--oro); color:var(--negro); text-decoration:none; font-weight:700; padding:13px 22px; border-radius:10px; }
+  footer { text-align:center; color:var(--suave); font-size:.78rem; padding:10px 16px 30px; }
+  #buscar { margin-bottom:6px; }
+  #comidas { max-height:420px; overflow-y:auto; }
+  .btn-instalar { margin-top:14px; background:#FFEF00; color:#0d0d0d; font-weight:800; font-size:1.05rem; padding:13px 22px; box-shadow:0 0 0 3px rgba(255,239,0,.25); }
+  .guia-instalar { display:none; margin:12px auto 0; max-width:420px; background:var(--gris); border:1px solid var(--oro); border-radius:12px; padding:12px 14px; text-align:left; font-size:.95rem; }
+  .guia-instalar b { color:var(--oro); }
+  .ofertas { display:none; margin-top:16px; display:none; gap:10px; }
+  .oferta { display:block; text-decoration:none; border-radius:12px; padding:14px; border:1px solid var(--oro); background:linear-gradient(135deg,#1a1a1a,#2a2410); color:var(--texto); }
+  .oferta b { color:#FFEF00; display:block; font-size:1.02rem; margin-bottom:3px; }
+  .oferta span { color:var(--suave); font-size:.88rem; }
+  .supl { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+  .supl div { background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:10px; font-size:.88rem; }
+  .supl b { color:var(--oro); display:block; }
+  .categoria { color:var(--oro); font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.5px; margin:14px 0 2px; }
+  .panel-cant { background:var(--negro); border:1px solid var(--oro); border-radius:10px; padding:10px; margin:6px 0 10px; }
+  .fila-cant { display:grid; grid-template-columns:1fr 1.6fr; gap:8px; align-items:center; }
+  .fila-cant + .fila-cant { margin-top:8px; }
+  .vista { color:var(--oro); font-weight:700; }
+  .btn-listo { background:var(--oro); color:var(--negro); }
+  .nav-dia { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:6px; margin-bottom:6px; }
+  .nav-dia b { color:var(--oro); text-align:center; flex:1; }
+  .nav-dia button { background:var(--gris2); color:var(--oro); padding:8px 14px; }
+  .nav-dia button:disabled { opacity:.3; }
+  .tiempo { display:flex; justify-content:space-between; color:var(--oro); font-weight:700; font-size:.9rem; margin:12px 0 2px; border-bottom:1px solid var(--gris2); padding-bottom:3px; }
+  .tiempo span { color:var(--suave); font-weight:400; }
+  .botones-dia { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .botones-dia button { background:var(--gris2); color:var(--oro); padding:10px 8px; font-size:.9rem; }
+  .semana { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:130px; margin:12px 0 4px; }
+  .semana .col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:.72rem; color:var(--suave); }
+  .semana .bar { width:70%; background:var(--oro); border-radius:5px 5px 0 0; min-height:2px; }
+  .semana .bar.pasado { background:#d9534f; }
+  .semana .col.hoy { color:var(--oro); font-weight:700; }
+  .macros { display:grid; gap:6px; margin:4px 0 8px; }
+  .macro { display:grid; grid-template-columns:7.5em 1fr 6.5em; gap:8px; align-items:center; font-size:.85rem; }
+  .macro .barra { margin:0; height:9px; }
+  .macro span:last-child { color:var(--suave); text-align:right; }
+  .mis-metas { margin:4px 0 6px; }
+  .mis-metas summary { color:var(--oro); cursor:pointer; font-size:.9rem; padding:4px 0; }
+
+  .vistas { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:640px; margin:0 auto; padding:10px 16px; background:var(--negro); border-bottom:1px solid var(--gris2); }
+  .vistas button, .fz-chips button { background:var(--gris); color:var(--suave); border:1px solid var(--gris2); }
+  .vistas button.activa, .fz-chips button.activa { background:var(--oro); color:var(--negro); border-color:var(--oro); }
+  .fz-chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .fz-chips button { padding:8px 11px; font-size:.85rem; border-radius:20px; }
+  .fz-pr { color:var(--oro); }
+  #fz-resultado { display:none; background:var(--negro); border:1px solid var(--oro); border-radius:10px; padding:10px; margin-top:10px; }
+  .fz-recs { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .fz-rec { background:var(--negro); border:1px solid var(--gris2); border-radius:10px; padding:10px; }
+  .fz-rec span { color:var(--suave); font-size:.82rem; display:block; }
+  .fz-rec b { color:var(--oro); font-size:1.3rem; display:block; }
+  .fz-rec small { color:var(--suave); font-size:.75rem; }
+  .fz-fila { display:grid; grid-template-columns:2.4em 1fr auto; gap:8px; align-items:center; padding:9px 4px; border-bottom:1px solid var(--gris2); }
+  .fz-fila .pos { font-size:1.15rem; text-align:center; }
+  .fz-fila small { color:var(--suave); display:block; font-size:.75rem; }
+  .fz-fila b { color:var(--oro); }
+  .fz-fila.yo { background:#2a2410; border-radius:8px; }
+  #fz-aviso { display:none; background:#2a2410; border-left:3px solid var(--oro); padding:8px 10px; border-radius:6px; font-size:.85rem; }
+  .fz-recon { background:linear-gradient(135deg,#1a1a1a,#2a2410); border-color:var(--oro); }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <img src="../icono-192.jpg" alt="Logo de Juan Brenes" width="72" height="72">
+    <div class="marca-texto"><span class="juan">JUAN</span><span class="brenes">BRENES</span><span class="mhc">Master Health Coach</span></div>
+  </div>
+  <h1>Calorías Ticas</h1>
+  <p>¿Cuánto debo comer para <b style="color:#fff">bajar grasa</b> o <b style="color:#fff">subir peso y músculo</b>? Con comida de aquí.</p>
+  <button class="btn-instalar" id="instalar">📲 Instalar app gratis</button>
+  <div class="guia-instalar" id="guia-instalar"></div>
+</header>
+<nav class="vistas" id="vistas"><button data-v="comida">🍽️ Comida</button><button data-v="fuerza">🏋️ Fuerza</button></nav>
+<main>
+<div id="vista-comida">
+
+  <section>
+    <h2>1. Tus datos</h2>
+    <div class="fila">
+      <div><label for="sexo">Sexo</label>
+        <select id="sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></div>
+      <div><label for="edad">Edad (años)</label><input id="edad" type="number" min="15" max="90" placeholder="30"></div>
+    </div>
+    <div class="fila">
+      <div><label for="peso">Peso (kg)</label><input id="peso" type="number" min="35" max="250" step="0.1" placeholder="75"></div>
+      <div><label for="altura">Altura (cm)</label><input id="altura" type="number" min="130" max="220" placeholder="170"></div>
+    </div>
+    <label for="actividad">¿Cuánto te movés?</label>
+    <select id="actividad">
+      <option value="1.2">Casi nada (oficina, sin ejercicio)</option>
+      <option value="1.375" selected>Poco (ejercicio 1-3 días)</option>
+      <option value="1.55">Moderado (ejercicio 3-5 días)</option>
+      <option value="1.725">Mucho (ejercicio 6-7 días o trabajo físico)</option>
+    </select>
+    <label for="meta">¿Qué querés?</label>
+    <select id="meta">
+      <option value="-0.2" selected>Bajar grasa</option>
+      <option value="0">Mantenerme</option>
+      <option value="0.1">Subir peso y músculo</option>
+    </select>
+    <button class="btn-oro" id="calcular">Calcular</button>
+
+    <div class="resultado" id="resultado">
+      <div class="cifras">
+        <div class="cifra"><b id="r-cal">0</b><span>calorías al día</span></div>
+        <div class="cifra"><b id="r-prot">0 g</b><span>proteína al día</span></div>
+        <div class="cifra"><b id="r-agua">0 L</b><span>agua al día</span></div>
+      </div>
+      <div class="cifras" style="grid-template-columns:1fr 1fr;margin-top:8px">
+        <div class="cifra"><b id="r-carb">0 g</b><span>carbohidratos al día</span></div>
+        <div class="cifra"><b id="r-gras">0 g</b><span>grasa al día</span></div>
+      </div>
+      <p class="nota">La grasa es el 25 % de tus calorías (lo recomendado va de 20 a 35 %) y los carbohidratos son el resto. Es un cálculo aproximado (fórmula Mifflin-St Jeor). Cada cuerpo es distinto: si tenés una enfermedad, estás embarazada o tomás medicamentos, consultá a un profesional.</p>
+      <div class="ofertas" id="ofertas">
+        <a class="oferta" id="oferta-plan" target="_blank" rel="noopener" href="#"><b>🍽️ Quiero mi plan de comidas a mi medida</b><span>Juan Brenes te arma el plan con tus números y comida tica. Tocá y te escribe.</span></a>
+        <a class="oferta" id="oferta-supl" target="_blank" rel="noopener" href="#"><b>💪 ¿Te cuesta llegar a tu proteína?</b><span>Pedile a Juan Brenes los suplementos que te recomienda para tu meta.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Tu diario de comidas</h2>
+    <div class="nav-dia">
+      <button id="dia-antes" aria-label="Día anterior">◀</button>
+      <b id="dia-txt">Hoy</b>
+      <button id="dia-despues" aria-label="Día siguiente">▶</button>
+    </div>
+    <div class="barra" id="barra"><div></div></div>
+    <p id="texto-barra" style="margin:0 0 8px">Llevás <b>0</b> calorías.</p>
+    <div class="macros" id="macros"></div>
+    <p class="nota" id="aviso-macros" style="display:none"></p>
+    <details class="mis-metas" id="mis-metas">
+      <summary>Cambiar mis metas</summary>
+      <div class="fila">
+        <div><label for="m-cal">Calorías</label><input id="m-cal" type="number" min="800" max="6000" step="10"></div>
+        <div><label for="m-p">Proteína (g)</label><input id="m-p" type="number" min="0" max="400"></div>
+      </div>
+      <div class="fila">
+        <div><label for="m-c">Carbohidratos (g)</label><input id="m-c" type="number" min="0" max="900"></div>
+        <div><label for="m-g">Grasa (g)</label><input id="m-g" type="number" min="0" max="300"></div>
+      </div>
+      <div class="botones-dia">
+        <button id="m-guardar">Guardar mis metas</button>
+        <button id="m-calculo">Usar las del cálculo</button>
+      </div>
+    </details>
+    <div id="lista-dia"></div>
+    <div class="botones-dia">
+      <button id="copiar-ayer">📋 Copiar lo del día anterior</button>
+      <button id="ir-hoy">Volver a hoy</button>
+    </div>
+    <p class="nota" style="margin-top:14px">Buscá la comida, tocá "+ Agregar", poné cuánto comiste y en qué comida del día.</p>
+    <input id="buscar" type="search" placeholder="Buscar: pinto, casado, tamal, pejibaye...">
+    <div id="comidas"></div>
+    <p class="nota">173 comidas ticas. Podés poner porciones, tazas, cucharadas, gramos o ml. Calorías aproximadas.</p>
+  </section>
+
+  <section>
+    <h2>3. Tu semana</h2>
+    <div class="cifras" id="semana-cifras" style="grid-template-columns:1fr 1fr"></div>
+    <div class="semana" id="semana"></div>
+    <p class="nota">Tu diario se guarda solo en este celular, día por día. Si cambiás de celular, guardá una copia aquí y cargala en el nuevo.</p>
+    <div class="botones-dia">
+      <button id="exportar">💾 Guardar copia del diario</button>
+      <button id="importar">📂 Cargar copia</button>
+    </div>
+    <input type="file" id="archivo" accept=".json,application/json" style="display:none">
+  </section>
+
+  <section>
+    <h2>4. Suplementos Juan Brenes</h2>
+    <p style="margin:0">Te recomiendo solo lo que ocupás para tu meta, sin gastar de más.</p>
+    <div class="supl">
+      <div><b>Proteína</b>Para llegar a tu proteína del día.</div>
+      <div><b>Creatina</b>Más fuerza y músculo en el gimnasio.</div>
+      <div><b>Ganador de peso</b>Para quien le cuesta subir de peso.</div>
+      <div><b>Vitaminas</b>Para cubrir lo que falta en la comida.</div>
+    </div>
+    <a class="btn-oro" style="display:block;text-align:center;text-decoration:none;padding:13px" target="_blank" rel="noopener" href="https://wa.me/50672822130?text=Hola%20Juan%2C%20quiero%20informaci%C3%B3n%20de%20SUPLEMENTOS">Escribime SUPLEMENTOS por WhatsApp</a>
+    <p class="nota">Los suplementos no reemplazan la comida. Te digo si de verdad los ocupás.</p>
+  </section>
+
+</div>
+<div id="vista-fuerza" hidden>
+  <section class="fz-recon">
+    <h2>🏋️ Fuerza del Centro</h2>
+    <p style="margin:0">Anotá tus series, mirá tus récords y competí parejo con el equipo de Juan Brenes. Aquí gana el que levanta, el que más viene y el que más mejora.</p>
+  </section>
+
+  <section>
+    <h2>1. Tus datos</h2>
+    <label for="fz-apodo">Nombre o apodo para el ranking</label>
+    <input id="fz-apodo" maxlength="20" placeholder="Ej: Maqui, La Roca, Ana">
+    <div class="fila">
+      <div><label for="fz-sexo">Soy</label><select id="fz-sexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></div>
+      <div><label for="fz-peso">Mi peso (kg)</label><input id="fz-peso" type="number" min="30" max="250" step="0.1" placeholder="70"></div>
+    </div>
+    <button class="btn-oro" id="fz-guardar-perfil">Guardar mis datos</button>
+    <p class="nota" id="fz-ok-perfil"></p>
+  </section>
+
+  <section>
+    <h2>2. Anotá tu serie</h2>
+    <div class="fila">
+      <div><label for="fz-ej">Ejercicio</label><select id="fz-ej"></select></div>
+      <div><label for="fz-fecha">Día</label><input id="fz-fecha" type="date"></div>
+    </div>
+    <div class="fila">
+      <div><label for="fz-kg">Kilos (barra + discos)</label><input id="fz-kg" type="number" min="1" max="500" step="0.5" placeholder="60"></div>
+      <div><label for="fz-reps">Repeticiones</label><input id="fz-reps" type="number" min="1" max="30" placeholder="5"></div>
+    </div>
+    <label for="fz-rpe">¿Qué tan dura fue? (RPE, opcional)</label>
+    <select id="fz-rpe">
+      <option value="">No sé / no quiero ponerlo</option>
+      <option value="10">10 · No podía ni una más</option>
+      <option value="9">9 · Me quedaba 1 más</option>
+      <option value="8">8 · Me quedaban 2 más</option>
+      <option value="7">7 · Me quedaban 3 más</option>
+      <option value="6">6 · Me quedaban 4 o más</option>
+    </select>
+    <button class="btn-oro" id="fz-guardar">Guardar serie</button>
+    <div id="fz-resultado"></div>
+    <h2 style="margin-top:16px;font-size:1rem">Tus últimas series</h2>
+    <div id="fz-series"></div>
+  </section>
+
+  <section>
+    <h2>3. Tus récords</h2>
+    <div class="fz-recs" id="fz-records"></div>
+    <div class="cifras" id="fz-resumen" style="margin-top:10px"></div>
+    <p id="fz-progreso" style="margin:10px 0 0"></p>
+    <details style="margin-top:10px"><summary class="fz-pr" style="cursor:pointer">¿Cómo se calcula?</summary>
+      <p class="nota">Tu <b>máximo estimado</b> es lo que podrías levantar una sola vez, calculado con los kilos y las repeticiones que hiciste (fórmulas de Epley y Brzycki). Si ponés qué tan dura fue, se suman las repeticiones que te quedaban. Con más de 10 repeticiones el cálculo pierde exactitud, por eso esas no cuentan para récord.</p>
+      <p class="nota">Los <b>puntos de fuerza</b> usan la fórmula oficial de la Federación Internacional de Powerlifting (IPF GL, 2020). Suman tus 3 básicos y los ajustan a tu peso y a si sos hombre o mujer, para comparar parejo a una persona liviana con una pesada.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>4. Ranking del Centro</h2>
+    <div class="fz-chips" id="fz-pestanas">
+      <button data-p="total">🏆 Total</button><button data-p="sentadilla">Sentadilla</button><button data-p="banca">Banca</button><button data-p="muerto">Peso muerto</button><button data-p="dias">🔥 Constancia</button><button data-p="progreso">📈 Más mejoró</button>
+    </div>
+    <div class="fz-chips" id="fz-modo"><button data-m="rel">Según tu peso</button><button data-m="abs">Kilos</button></div>
+    <div class="fz-chips" id="fz-filtro"><button data-f="todos">Todos</button><button data-f="h">Hombres</button><button data-f="m">Mujeres</button></div>
+    <p class="nota" id="fz-explica"></p>
+    <p id="fz-aviso"></p>
+    <div id="fz-tabla"></div>
+    <button class="btn-oro" id="fz-subir">⬆️ Subir mis récords al ranking</button>
+    <p class="nota">Solo sube tu apodo, si sos hombre o mujer, tu peso y tus récords. Tus comidas nunca salen de tu celular.</p>
+  </section>
+</div>
+
+  <section class="cta">
+    <img src="../icono-192.jpg" alt="" width="56" height="56">
+    <h2>¿Querés un plan hecho a tu medida?</h2>
+    <p>Coaching nutricional y conductual con comida tica, sin pasar hambre.</p>
+    <a id="whatsapp" href="https://wa.me/50672822130?text=CITA" target="_blank" rel="noopener">Escribime CITA por WhatsApp</a>
+    <p class="nota">Juan Brenes · Master Health Coach · 7282-2130</p>
+  </section>
+
+  <section class="caja-instalar" id="caja-instalar" style="text-align:center">
+    <h2>📲 Bajala a tu celular</h2>
+    <p style="margin:0">Gratis. Queda como una app más en tu pantalla y funciona sin internet.</p>
+    <button class="btn-instalar" id="instalar2">📲 Instalar app gratis</button>
+    <div class="guia-instalar" id="guia-instalar2"></div>
+  </section>
+</main>
+<footer>Calorías Ticas · Herramienta gratis de Juan Brenes, Master Health Coach. Tus comidas y tus series se guardan solo en tu celular. Al ranking solo sube lo que vos mandés.</footer>
+
+<script>
+const COMIDAS = [
+  ["Gallo pinto","1/2 taza",150,"Desayunos"],
+  ["Huevo cocido","1 unidad",75,"Desayunos"],
+  ["Huevo frito","1 unidad",95,"Desayunos"],
+  ["Huevos revueltos con tomate y cebolla","2 huevos",180,"Desayunos"],
+  ["Huevo revuelto (con yema)","1 unidad (61 g)",101,"Desayunos"],
+  ["Claras revueltas sin aceite (sin yema)","3 claras (99 g)",51,"Desayunos"],
+  ["Tortilla de maíz","1 unidad",60,"Desayunos"],
+  ["Tortilla de harina","1 unidad",140,"Desayunos"],
+  ["Tortilla con queso","1 unidad",250,"Desayunos"],
+  ["Arepa tica","1 unidad",200,"Desayunos"],
+  ["Pan blanco","1 rebanada",75,"Desayunos"],
+  ["Pan integral","1 rebanada (32 g)",82,"Desayunos"],
+  ["Pan casero","1 unidad",180,"Desayunos"],
+  ["Pan dulce","1 unidad",250,"Desayunos"],
+  ["Natilla","1 cucharada",30,"Desayunos"],
+  ["Mantequilla","1 cucharadita",35,"Desayunos"],
+  ["Queso tierno","1 tajada (30 g)",80,"Desayunos"],
+  ["Queso Turrialba","1 tajada (30 g)",90,"Desayunos"],
+  ["Salchichón","2 tajadas",160,"Desayunos"],
+  ["Mortadela","2 tajadas",140,"Desayunos"],
+  ["Jamón de pavo","2 tajadas (40 g)",54,"Desayunos"],
+  ["Queso amarillo","1 tajada (20 g)",67,"Desayunos"],
+  ["Avena con leche","1/2 taza",125,"Desayunos"],
+  ["Cereal con leche","1/2 taza",110,"Desayunos"],
+  ["Plátano maduro con queso","1/2 plátano",250,"Desayunos"],
+  ["Arroz blanco","1/2 taza",103,"Arroz, frijoles y harinas"],
+  ["Arroz integral","1/2 taza",108,"Arroz, frijoles y harinas"],
+  ["Frijoles negros","1/2 taza",115,"Arroz, frijoles y harinas"],
+  ["Frijoles molidos","1/2 taza",130,"Arroz, frijoles y harinas"],
+  ["Frijoles rojos","1/2 taza",110,"Arroz, frijoles y harinas"],
+  ["Garbanzos","1/2 taza",135,"Arroz, frijoles y harinas"],
+  ["Lentejas","1/2 taza",115,"Arroz, frijoles y harinas"],
+  ["Papa cocida","1 mediana",130,"Arroz, frijoles y harinas"],
+  ["Puré de papa","1/2 taza",120,"Arroz, frijoles y harinas"],
+  ["Papas fritas","1 porción mediana",365,"Arroz, frijoles y harinas"],
+  ["Yuca cocida","1/2 taza",165,"Arroz, frijoles y harinas"],
+  ["Yuca frita","1 porción",350,"Arroz, frijoles y harinas"],
+  ["Patacones","3 unidades",300,"Arroz, frijoles y harinas"],
+  ["Plátano verde cocido","1/2 plátano",110,"Arroz, frijoles y harinas"],
+  ["Maduro frito","1/2 plátano",180,"Arroz, frijoles y harinas"],
+  ["Maduro cocido o al horno","1/2 plátano",110,"Arroz, frijoles y harinas"],
+  ["Elote cocido","1 unidad",120,"Arroz, frijoles y harinas"],
+  ["Espaguetis con salsa roja","1/2 taza",140,"Arroz, frijoles y harinas"],
+  ["Macarrones con queso","1/2 taza",175,"Arroz, frijoles y harinas"],
+  ["Pechuga de pollo a la plancha","100 g",165,"Carnes, pollo y pescado"],
+  ["Pollo asado con piel","1 muslo",230,"Carnes, pollo y pescado"],
+  ["Pollo frito","1 pieza",280,"Carnes, pollo y pescado"],
+  ["Bistec de res","100 g",220,"Carnes, pollo y pescado"],
+  ["Bistec encebollado","100 g",230,"Carnes, pollo y pescado"],
+  ["Carne en salsa","1/2 taza (128 g)",147,"Carnes, pollo y pescado"],
+  ["Carne mechada","1/2 taza (67 g)",137,"Carnes, pollo y pescado"],
+  ["Carne molida","1/2 taza",230,"Carnes, pollo y pescado"],
+  ["Chuleta de cerdo","1 unidad",250,"Carnes, pollo y pescado"],
+  ["Chuleta ahumada","1 unidad (100 g)",152,"Carnes, pollo y pescado"],
+  ["Chicharrón","100 g",450,"Carnes, pollo y pescado"],
+  ["Pescado (tilapia) a la plancha","100 g",130,"Carnes, pollo y pescado"],
+  ["Pescado frito","100 g",220,"Carnes, pollo y pescado"],
+  ["Camarones empanizados","100 g",242,"Carnes, pollo y pescado"],
+  ["Atún en agua","1 lata",120,"Carnes, pollo y pescado"],
+  ["Atún en aceite","1 lata",190,"Carnes, pollo y pescado"],
+  ["Sardina en salsa de tomate","1 lata",200,"Carnes, pollo y pescado"],
+  ["Ceviche","1/2 taza (125 g)",79,"Carnes, pollo y pescado"],
+  ["Salchicha","1 unidad",150,"Carnes, pollo y pescado"],
+  ["Casado completo","1 plato",800,"Platos típicos"],
+  ["Casado con pescado a la plancha","1 plato",650,"Platos típicos"],
+  ["Chifrijo","1 plato",600,"Platos típicos"],
+  ["Arroz con pollo","1/2 taza",150,"Platos típicos"],
+  ["Arroz cantonés (chino)","1/2 taza",175,"Platos típicos"],
+  ["Arroz con camarones","1/2 taza",165,"Platos típicos"],
+  ["Olla de carne","1 plato",350,"Platos típicos"],
+  ["Sopa negra con huevo","1 plato",250,"Platos típicos"],
+  ["Sopa de mondongo","1 plato",300,"Platos típicos"],
+  ["Pozol","1 plato",300,"Platos típicos"],
+  ["Picadillo de papa","1/2 taza",110,"Platos típicos"],
+  ["Picadillo de chayote","1/2 taza",50,"Platos típicos"],
+  ["Picadillo de vainica","1/2 taza",60,"Platos típicos"],
+  ["Picadillo de arracache","1/2 taza",120,"Platos típicos"],
+  ["Picadillo de papaya verde","1/2 taza",60,"Platos típicos"],
+  ["Gallo de picadillo","1 unidad",180,"Platos típicos"],
+  ["Tamal","1 unidad",350,"Platos típicos"],
+  ["Empanada frita","1 unidad",250,"Platos típicos"],
+  ["Canelones con salsa de carne","1 canelón",239,"Platos típicos"],
+  ["Tortas de carne","1 torta mediana",258,"Platos típicos"],
+  ["Barbudos","1 unidad (4 vainicas)",75,"Platos típicos"],
+  ["Chalupa (frijoles, carne y queso)","1 unidad",333,"Platos típicos"],
+  ["Empanada de horno","1 unidad",200,"Platos típicos"],
+  ["Enyucado","1 unidad",300,"Platos típicos"],
+  ["Arroz con leche","1/2 taza",200,"Platos típicos"],
+  ["Tamal asado","1 porción",300,"Platos típicos"],
+  ["Tres leches","1 porción",350,"Platos típicos"],
+  ["Cajeta","1 cuadrito",100,"Platos típicos"],
+  ["Ensalada verde sin aderezo","1/2 taza",10,"Verduras y ensaladas"],
+  ["Ensalada de repollo con tomate","1/2 taza",15,"Verduras y ensaladas"],
+  ["Ensalada rusa","1/2 taza",200,"Verduras y ensaladas"],
+  ["Aguacate","1/4 de unidad",80,"Verduras y ensaladas"],
+  ["Chayote cocido","1/2 taza",20,"Verduras y ensaladas"],
+  ["Ayote tierno cocido","1/2 taza",20,"Verduras y ensaladas"],
+  ["Brócoli cocido","1/2 taza",28,"Verduras y ensaladas"],
+  ["Zanahoria","1 mediana",25,"Verduras y ensaladas"],
+  ["Pepino","1 unidad",30,"Verduras y ensaladas"],
+  ["Aderezo o mayonesa","1 cucharada",90,"Verduras y ensaladas"],
+  ["Salsa Lizano","1 cucharada",15,"Verduras y ensaladas"],
+  ["Banano","1 unidad",105,"Frutas"],
+  ["Papaya","1/2 taza",30,"Frutas"],
+  ["Piña","1/2 taza",40,"Frutas"],
+  ["Mango","1 unidad",200,"Frutas"],
+  ["Sandía","1/2 taza",22,"Frutas"],
+  ["Melón","1/2 taza",28,"Frutas"],
+  ["Naranja","1 unidad",60,"Frutas"],
+  ["Manzana","1 unidad",95,"Frutas"],
+  ["Mamón chino","10 unidades",65,"Frutas"],
+  ["Guayaba","1 unidad",40,"Frutas"],
+  ["Granadilla","1 unidad",40,"Frutas"],
+  ["Fresas","1/2 taza",25,"Frutas"],
+  ["Pejibaye","2 unidades",200,"Frutas"],
+  ["Ciruela","1 unidad (66 g)",36,"Frutas"],
+  ["Mora","1/2 taza (72 g)",53,"Frutas"],
+  ["Cas","100 g",74,"Frutas"],
+  ["Carambola","1 unidad (91 g)",30,"Frutas"],
+  ["Uvas","10 uvas (50 g)",36,"Frutas"],
+  ["Pera","1 unidad (166 g)",98,"Frutas"],
+  ["Mandarina","1 unidad (84 g)",37,"Frutas"],
+  ["Kiwi","1 unidad (76 g)",46,"Frutas"],
+  ["Melocotón","1 unidad (98 g)",42,"Frutas"],
+  ["Manzana de agua (yumplón)","100 g",62,"Frutas"],
+  ["Guanábana (pulpa)","1/2 taza (113 g)",74,"Frutas"],
+  ["Maracuyá (pulpa)","1/2 taza (118 g)",114,"Frutas"],
+  ["Coco fresco rallado","1/2 taza (40 g)",142,"Frutas"],
+  ["Nance","1/2 taza (56 g)",41,"Frutas"],
+  ["Jocote","100 g",70,"Frutas"],
+  ["Marañón (fruta)","100 g",46,"Frutas"],
+  ["Zapote","100 g",121,"Frutas"],
+  ["Pitahaya","100 g",54,"Frutas"],
+  ["Naranjilla (pulpa)","100 g",28,"Frutas"],
+  ["Guaba (pulpa)","100 g",60,"Frutas"],
+  ["Caimito","100 g",68,"Frutas"],
+  ["Anona","100 g",97,"Frutas"],
+  ["Limón dulce","100 g",32,"Frutas"],
+  ["Toronja","100 g",38,"Frutas"],
+  ["Mamey","100 g",47,"Frutas"],
+  ["Icaco","100 g",47,"Frutas"],
+  ["Mamón (mamoncillo)","100 g",77,"Frutas"],
+  ["Tamarindo (pulpa)","100 g",272,"Frutas"],
+  ["Café negro sin azúcar","1 taza",5,"Bebidas"],
+  ["Café con leche y azúcar","1 taza",80,"Bebidas"],
+  ["Agua dulce","1 taza",120,"Bebidas"],
+  ["Fresco natural con azúcar","1 vaso",120,"Bebidas"],
+  ["Fresco natural sin azúcar","1 vaso",40,"Bebidas"],
+  ["Agua de pipa","1 pipa",45,"Bebidas"],
+  ["Horchata","1 vaso",180,"Bebidas"],
+  ["Resbaladera","1 vaso",200,"Bebidas"],
+  ["Batido de fruta con leche","1 vaso",250,"Bebidas"],
+  ["Leche entera","1 vaso",150,"Bebidas"],
+  ["Leche descremada","1 vaso",90,"Bebidas"],
+  ["Gaseosa","1 lata",140,"Bebidas"],
+  ["Jugo de caja","1 cajita",110,"Bebidas"],
+  ["Cerveza","1 lata",150,"Bebidas"],
+  ["Guaro con fresco","1 trago",150,"Bebidas"],
+  ["Atol de maicena","1 taza",180,"Bebidas"],
+  ["Yogur griego natural","1 vasito (170 g)",100,"Meriendas y comida rápida"],
+  ["Yogur con azúcar","1 vasito",150,"Meriendas y comida rápida"],
+  ["Galletas de soda","4 unidades",80,"Meriendas y comida rápida"],
+  ["Galletas dulces","4 unidades",200,"Meriendas y comida rápida"],
+  ["Maní","1 puño (30 g)",170,"Meriendas y comida rápida"],
+  ["Barra de granola","1 unidad",120,"Meriendas y comida rápida"],
+  ["Bolsita de papitas","1 bolsa pequeña",160,"Meriendas y comida rápida"],
+  ["Chocolate","1 barra pequeña",230,"Meriendas y comida rápida"],
+  ["Helado","1 bola",140,"Meriendas y comida rápida"],
+  ["Pizza","1 tajada",285,"Meriendas y comida rápida"],
+  ["Hamburguesa","1 unidad",500,"Meriendas y comida rápida"],
+  ["Combo de pollo frito con papas","1 combo",900,"Meriendas y comida rápida"],
+  ["Burrito","1 unidad",600,"Meriendas y comida rápida"],
+  ["Hot dog","1 unidad",300,"Meriendas y comida rápida"]
+];
+// Gramos verificados por porción (USDA). Solo se agregan cuando hay fuente.
+// gt = gramos en 1 taza; gu = gramos de la porción indicada; k100 = calorías por 100 g.
+const PESOS = {
+  // Tabla de Composición de Alimentos de Costa Rica (INCIENSA): calorías por 100 g
+  "Arroz blanco": {k100:175}, "Arroz integral": {k100:196}, "Yuca cocida": {k100:115},
+  "Pejibaye": {k100:173}, "Mamón chino": {k100:76}, "Mora": {gt:144},
+  // USDA, Nutritive Value of Foods (HG-72): gramos por taza o por unidad
+  "Papaya": {gt:140}, "Piña": {gt:155}, "Sandía": {gt:152}, "Melón": {gt:160}, "Fresas": {gt:166},
+  "Banano": {gu:118, gt:150}, "Manzana": {gu:138}, "Naranja": {gu:131, gt:180}, "Mango": {gu:207, gt:165},
+  "Carambola": {gt:108}, "Uvas": {gt:160}, "Melocotón": {gt:170},
+  "Plátano verde cocido": {k100:116, gt:154}, "Maduro cocido o al horno": {k100:116, gt:154},
+  "Huevo cocido": {k100:156, gt:136}, "Huevo frito": {k100:200},
+  // Tabla de Composición de Alimentos de Centroamérica (INCAP 2012): calorías por 100 g
+  "Frijoles rojos": {k100:127}, "Pepino": {k100:12}, "Brócoli cocido": {k100:35}, "Aguacate": {k100:160},
+  "Pollo asado con piel": {k100:239}, "Pollo frito": {k100:269},
+  "Atún en agua": {k100:128}, "Atún en aceite": {k100:186}, "Sardina en salsa de tomate": {k100:186},
+  "Salchicha": {k100:330}, "Salchichón": {k100:308}, "Mortadela": {k100:311},
+  // USDA: arroz con camarones 198 g por taza; carne molida 85/15 dorada 256 cal por 100 g
+  "Arroz con camarones": {gt:198}, "Carne molida": {k100:256},
+  // USDA (SR Legacy y Foundation), leído en MyFoodData con el nombre del USDA
+  "Frijoles negros": {k100:132}, "Garbanzos": {k100:164, gt:164}, "Lentejas": {k100:116, gt:198},
+  "Chuleta de cerdo": {k100:209}, "Chayote cocido": {k100:24, gt:160}, "Zanahoria": {k100:41, gt:120},
+  "Ensalada verde sin aderezo": {k100:14, gt:72}, "Guayaba": {k100:67},
+  "Guanábana (pulpa)": {gt:225}, "Maracuyá (pulpa)": {gt:236}, "Coco fresco rallado": {gt:80}, "Nance": {gt:112},
+  // Tabla de Composición de Alimentos de Centroamérica (INCAP 1996, primera sección): calorías por 100 g
+  "Granadilla": {k100:94}, "Tortilla de maíz": {k100:204}, "Tortilla de harina": {k100:325},
+  "Pan blanco": {k100:267}, "Pan dulce": {k100:315}, "Frijoles molidos": {k100:107},
+  "Papa cocida": {k100:86}, "Puré de papa": {k100:106}, "Papas fritas": {k100:315}, "Elote cocido": {k100:108},
+  "Tamal asado": {k100:217}, "Leche entera": {k100:65}, "Leche descremada": {k100:50}, "Agua de pipa": {k100:15},
+  "Galletas de soda": {k100:434}, "Galletas dulces": {k100:478}, "Bolsita de papitas": {k100:471},
+  "Hamburguesa": {k100:254}, "Helado": {k100:201}, "Chocolate": {k100:513}, "Cerveza": {k100:41},
+  "Aderezo o mayonesa": {k100:390},
+  // USDA, base de encuestas (FNDDS): carne guisada (FDC 2706372), ceviche (FDC 2706463),
+  // ropa vieja / carne ripiada y huevo revuelto con tomate
+  "Carne en salsa": {k100:115, gt:255}, "Ceviche": {k100:63, gt:250},
+  "Carne mechada": {k100:205, gt:133}, "Huevos revueltos con tomate y cebolla": {k100:117}
+};
+// Proteína, carbohidratos y grasa por 100 g: Tabla de Composición de Alimentos de Centroamérica (INCAP 1996).
+// r:1 = el dato es del alimento crudo o seco; se reparte según las calorías.
+const MACROS = {
+  "Huevo cocido": {k:158, p:12.1, c:1.2, g:11.1},
+  "Huevo frito": {k:180, p:11.7, c:1.1, g:13.9},
+  "Huevo revuelto (con yema)": {k:212, p:13.8, c:2.1, g:16.2},
+  "Claras revueltas sin aceite (sin yema)": {k:53, p:11.0, c:1.0, g:0.2},
+  "Tortilla de maíz": {k:204, p:5.4, c:44.9, g:1.0},
+  "Tortilla de harina": {k:325, p:8.7, c:55.6, g:7.1},
+  "Pan blanco": {k:267, p:8.2, c:49.5, g:3.6},
+  "Pan integral": {k:246, p:9.7, c:46.1, g:4.2},
+  "Pan dulce": {k:315, p:7.7, c:65.9, g:4.1},
+  "Queso tierno": {k:264, p:17.5, c:3.3, g:20.1},
+  "Queso amarillo": {k:375, p:22.1, c:1.6, g:31.3},
+  "Salchichón": {k:316, p:11.7, c:2.8, g:28.3},
+  "Mortadela": {k:311, p:16.4, c:3.0, g:25.4},
+  "Jamón de pavo": {k:147, p:18.7, c:0.5, g:7.2},
+  "Salchicha": {k:320, p:11.3, c:2.5, g:29.1},
+  "Arroz blanco": {k:360, p:6.6, c:79.3, g:0.6, r:1},
+  "Arroz integral": {k:357, p:7.2, c:77.6, g:1.5, r:1},
+  "Frijoles negros": {k:343, p:22.7, c:61.6, g:1.6, r:1},
+  "Frijoles rojos": {k:344, p:23.2, c:60.3, g:2.2, r:1},
+  "Frijoles molidos": {k:107, p:6.2, c:18.5, g:1.1},
+  "Garbanzos": {k:364, p:18.2, c:61.1, g:6.2, r:1},
+  "Lentejas": {k:340, p:23.7, c:60.7, g:1.3, r:1},
+  "Papa cocida": {k:86, p:1.7, c:20.0, g:0.1},
+  "Puré de papa": {k:106, p:1.9, c:16.7, g:4.2},
+  "Papas fritas": {k:315, p:4.0, c:39.6, g:16.6},
+  "Yuca cocida": {k:121, p:1.0, c:28.2, g:0.6, r:1},
+  "Plátano verde cocido": {k:132, p:1.2, c:35.3, g:0.1, r:1},
+  "Maduro cocido o al horno": {k:122, p:1.0, c:32.3, g:0.3, r:1},
+  "Elote cocido": {k:108, p:3.3, c:25.1, g:1.3},
+  "Pechuga de pollo a la plancha": {k:151, p:29.0, c:0.0, g:3.0},
+  "Pollo asado con piel": {k:239, p:27.3, c:0.0, g:13.6},
+  "Pollo frito": {k:269, p:28.6, c:3.1, g:14.9},
+  "Bistec de res": {k:195, p:30.4, c:0.0, g:7.2},
+  "Chuleta de cerdo": {k:259, p:26.6, c:0.0, g:16.1},
+  "Camarones empanizados": {k:277, p:11.5, c:24.4, g:15.2},
+  "Atún en agua": {k:127, p:28.0, c:0.0, g:0.8},
+  "Sardina en salsa de tomate": {k:178, p:16.3, c:0.0, g:12.0},
+  "Tamal asado": {k:217, p:2.8, c:49.5, g:0.9},
+  "Ensalada verde sin aderezo": {k:13, p:1.0, c:2.7, g:0.1},
+  "Aguacate": {k:154, p:1.7, c:4.4, g:15.8},
+  "Chayote cocido": {k:24, p:0.6, c:5.1, g:0.5},
+  "Brócoli cocido": {k:29, p:3.0, c:5.6, g:0.3},
+  "Zanahoria": {k:41, p:0.9, c:9.4, g:0.1},
+  "Pepino": {k:15, p:0.7, c:3.4, g:0.1},
+  "Aderezo o mayonesa": {k:390, p:0.9, c:23.9, g:33.4},
+  "Banano": {k:97, p:1.2, c:25.5, g:0.1},
+  "Papaya": {k:32, p:0.5, c:8.3, g:0.1},
+  "Piña": {k:52, p:0.4, c:13.7, g:0.2},
+  "Mango": {k:59, p:0.5, c:15.4, g:0.2},
+  "Sandía": {k:22, p:0.5, c:5.3, g:0.1},
+  "Melón": {k:35, p:0.9, c:8.4, g:0.3},
+  "Naranja": {k:42, p:0.8, c:10.5, g:0.2},
+  "Manzana": {k:59, p:0.2, c:15.2, g:0.4},
+  "Guayaba": {k:68, p:1.1, c:16.4, g:0.6},
+  "Granadilla": {k:94, p:2.4, c:17.3, g:2.8},
+  "Fresas": {k:36, p:0.8, c:8.5, g:0.3},
+  "Pejibaye": {k:196, p:2.6, c:41.7, g:4.4, r:1},
+  "Ciruela": {k:47, p:0.6, c:11.9, g:0.2},
+  "Mora": {k:57, p:1.2, c:13.2, g:0.6},
+  "Cas": {k:48, p:1.2, c:10.4, g:0.8},
+  "Carambola": {k:36, p:0.5, c:8.8, g:0.3},
+  "Uvas": {k:63, p:0.6, c:17.1, g:0.3},
+  "Pera": {k:59, p:0.4, c:15.1, g:0.4},
+  "Mandarina": {k:43, p:0.7, c:10.9, g:0.2},
+  "Kiwi": {k:61, p:1.0, c:14.9, g:0.4},
+  "Melocotón": {k:43, p:0.7, c:11.1, g:0.1},
+  "Manzana de agua (yumplón)": {k:62, p:0.5, c:13.3, g:0.2},
+  "Guanábana (pulpa)": {k:60, p:1.0, c:14.9, g:0.4},
+  "Maracuyá (pulpa)": {k:97, p:2.2, c:23.4, g:0.7},
+  "Coco fresco rallado": {k:308, p:3.8, c:4.8, g:33.2},
+  "Nance": {k:66, p:0.9, c:14.4, g:1.3},
+  "Jocote": {k:70, p:0.8, c:13.8, g:2.1},
+  "Marañón (fruta)": {k:46, p:0.8, c:11.6, g:0.2},
+  "Zapote": {k:121, p:1.7, c:31.1, g:0.4},
+  "Pitahaya": {k:54, p:1.4, c:13.2, g:0.4},
+  "Naranjilla (pulpa)": {k:28, p:0.7, c:6.8, g:0.1},
+  "Guaba (pulpa)": {k:60, p:1.0, c:15.5, g:0.1},
+  "Caimito": {k:68, p:0.8, c:14.5, g:1.6},
+  "Anona": {k:97, p:1.8, c:24.9, g:0.1},
+  "Limón dulce": {k:32, p:0.4, c:7.0, g:1.4},
+  "Toronja": {k:38, p:0.6, c:9.6, g:0.2},
+  "Mamey": {k:47, p:0.6, c:12.1, g:0.2},
+  "Icaco": {k:47, p:0.4, c:12.4, g:0.1},
+  "Mamón (mamoncillo)": {k:77, p:1.1, c:19.9, g:0.2},
+  "Tamarindo (pulpa)": {k:272, p:3.1, c:71.8, g:0.4},
+  "Agua de pipa": {k:15, p:0.2, c:3.8, g:0.0},
+  "Leche entera": {k:65, p:3.3, c:5.2, g:3.5},
+  "Leche descremada": {k:50, p:3.3, c:4.8, g:1.9},
+  "Cerveza": {k:41, p:0.3, c:3.7, g:0.0},
+  "Yogur con azúcar": {k:99, p:4.0, c:18.6, g:1.1},
+  "Galletas de soda": {k:434, p:9.2, c:71.5, g:11.8},
+  "Galletas dulces": {k:478, p:5.1, c:67.9, g:21.1},
+  "Maní": {k:572, p:26.5, c:22.0, g:46.7},
+  "Bolsita de papitas": {k:471, p:7.1, c:66.9, g:20.8},
+  "Chocolate": {k:513, p:6.9, c:59.3, g:30.6},
+  "Helado": {k:201, p:3.5, c:23.6, g:11.0},
+  "Hamburguesa": {k:254, p:11.7, c:24.8, g:12.3},
+  // USDA (FNDDS), mismas fuentes que sus gramos
+  "Carne en salsa": {k:115, p:10.8, c:2.52, g:6.62}, "Ceviche": {k:63, p:10.5, c:3.58, g:0.76},
+  "Carne mechada": {k:205, p:18.24, c:3.64, g:12.68}, "Huevos revueltos con tomate y cebolla": {k:117, p:7.15, c:2.84, g:8.51}
+};
+const $ = id => document.getElementById(id);
+// Fecha del celular (no la de Greenwich), para que el día cambie a medianoche en Costa Rica
+const fechaTxt = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const fechaDe = t => { const [a,m,d] = t.split("-").map(Number); return new Date(a, m-1, d); };
+const sumarDias = (t, k) => { const d = fechaDe(t); d.setDate(d.getDate()+k); return fechaTxt(d); };
+const hoy = fechaTxt(new Date());
+let estado = JSON.parse(localStorage.getItem("caloriasTicas") || "{}");
+let diario = JSON.parse(localStorage.getItem("caloriasTicasDiario") || '{"dias":{}}');
+if (!diario.dias) diario.dias = {};
+const TIEMPOS = ["Desayuno","Almuerzo","Cena","Meriendas"];
+// Lo que se anotaba antes (un solo día) pasa al diario
+if (estado.comido && estado.comido.length && estado.dia && !diario.dias[estado.dia])
+  diario.dias[estado.dia] = estado.comido.map(x => typeof x === "string" ? {n:x, q:1, u:"porcion", t:"Meriendas"} : Object.assign({t:"Meriendas"}, x));
+delete estado.comido; delete estado.dia;
+let diaVista = hoy;
+const delDia = t => diario.dias[t] || (diario.dias[t] = []);
+const POR_NOMBRE = Object.fromEntries(COMIDAS.map(c => [c[0], c]));
+const guardar = () => {
+  for (const t in diario.dias) if (!diario.dias[t].length) delete diario.dias[t];
+  localStorage.setItem("caloriasTicas", JSON.stringify(estado));
+  localStorage.setItem("caloriasTicasDiario", JSON.stringify(diario));
+};
+const sinTildes = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const n = x => x.toLocaleString("es-CR");
+
+// Lee la porción y saca calorías por gramo y por taza cuando hay dato
+function leerPorcion(c) {
+  const p = c[1].toLowerCase(), info = {};
+  const num = t => t.includes("/") ? t.split("/").reduce((a,b)=>+a/+b) : +t;
+  let m = p.match(/^(\d+(?:\/\d+)?)\s*(taza|tazas)\b/);
+  if (m) info.tazas = num(m[1]);
+  m = p.match(/^(\d+(?:\/\d+)?)\s*cucharadita/); if (m) info.tazas = num(m[1]) / 48;
+  m = !info.tazas && p.match(/^(\d+(?:\/\d+)?)\s*cucharada/); if (m) info.tazas = num(m[1]) / 16;
+  m = p.match(/(\d+(?:\.\d+)?)\s*g\b/); if (m) info.gramos = +m[1];
+  const w = PESOS[c[0]] || {};
+  if (!info.gramos && w.gt && info.tazas) info.gramos = w.gt * info.tazas;
+  if (!info.gramos && w.gu) info.gramos = w.gu;
+  info.kg = w.k100 ? w.k100 / 100 : (info.gramos ? c[2] / info.gramos : null);
+  info.kt = info.tazas ? c[2] / info.tazas : (w.gt && info.kg ? info.kg * w.gt : null);
+  return info;
+}
+
+// Medidas que se pueden elegir para cada comida
+// Huevos: se cuentan por huevo o por clara (cuántos trae la porción)
+const HUEVOS = {"Huevo cocido":1, "Huevo frito":1, "Huevo revuelto (con yema)":1,
+  "Huevos revueltos con tomate y cebolla":2, "Claras revueltas sin aceite (sin yema)":3};
+const esClara = c => c[0].startsWith("Claras");
+function medidas(c) {
+  const i = leerPorcion(c), lista = [];
+  if (HUEVOS[c[0]]) lista.push({id:"huevo", txt: esClara(c) ? "claras" : "huevos"});
+  if (HUEVOS[c[0]] !== 1) lista.push({id:"porcion", txt:"porción (" + c[1] + ")"});
+  if (i.kt) {
+    lista.push({id:"taza", txt:"tazas"}, {id:"cda", txt:"cucharadas"}, {id:"cdta", txt:"cucharaditas"});
+    if (c[3] === "Bebidas") lista.push({id:"ml", txt:"ml"});
+  }
+  if (i.kg) lista.push({id:"g", txt:"gramos"});
+  return lista;
+}
+function caloriasDe(c, cant, med) {
+  const i = leerPorcion(c);
+  let k;
+  if (med === "g") k = i.kg * cant;
+  else if (med === "taza") k = i.kt * cant;
+  else if (med === "cda") k = i.kt * cant / 16;
+  else if (med === "cdta") k = i.kt * cant / 48;
+  else if (med === "ml") k = i.kt * cant / 240;
+  else if (med === "huevo") k = c[2] / HUEVOS[c[0]] * cant;
+  else k = c[2] * cant;
+  return Math.round(k);
+}
+const NOMBRE_MED = {porcion:"porción", taza:"taza", cda:"cucharada", cdta:"cucharadita", ml:"ml", g:"g"};
+function textoCantidad(c, cant, med) {
+  const v = n(+cant);
+  if (med === "porcion") return (+cant === 1 ? "" : v + " × ") + c[1];
+  if (med === "g" || med === "ml") return v + " " + NOMBRE_MED[med];
+  if (med === "huevo") return v + (esClara(c) ? (+cant === 1 ? " clara" : " claras") : (+cant === 1 ? " huevo" : " huevos"));
+  return v + " " + NOMBRE_MED[med] + (+cant === 1 ? "" : "s");
+}
+
+// Se quitan comidas que ya no existen y se recalculan las calorías
+const limpiarDiario = () => {
+  for (const t in diario.dias) {
+    diario.dias[t] = diario.dias[t].filter(x => x && POR_NOMBRE[x.n] && x.q > 0);
+    diario.dias[t].forEach(x => { x.k = caloriasDe(POR_NOMBRE[x.n], x.q, x.u); if (!TIEMPOS.includes(x.t)) x.t = "Meriendas"; });
+  }
+};
+limpiarDiario();
+const tiempoAhora = () => { const h = new Date().getHours() + new Date().getMinutes()/60;
+  return h < 10.5 ? "Desayuno" : h < 14.5 ? "Almuerzo" : h < 17.5 ? "Meriendas" : "Cena"; };
+
+function calcular() {
+  const sexo=$("sexo").value, edad=+$("edad").value, peso=+$("peso").value, altura=+$("altura").value;
+  if (!edad || !peso || !altura) { alert("Llená edad, peso y altura."); return; }
+  const base = 10*peso + 6.25*altura - 5*edad + (sexo==="h" ? 5 : -161);
+  const meta = +$("meta").value;
+  let cal = base * +$("actividad").value * (1 + meta);
+  const minimo = sexo==="h" ? 1500 : 1200;
+  cal = Math.max(Math.round(cal/10)*10, minimo);
+  const prot = Math.round(peso * (meta < 0 ? 2 : 1.6));
+  const agua = (peso * 0.035).toFixed(1);
+  estado.datos = {sexo,edad,peso,altura,actividad:$("actividad").value,meta:$("meta").value};
+  estado.metaCal = cal;
+  const delCalculo = metasDelCalculo(cal, prot);
+  estado.metasCalculo = delCalculo;
+  if (!estado.metasPropias) estado.metas = delCalculo;
+  guardar();
+  $("r-carb").textContent = delCalculo.c + " g";
+  $("r-gras").textContent = delCalculo.g + " g";
+  $("r-cal").textContent = cal.toLocaleString("es-CR");
+  $("r-prot").textContent = prot + " g";
+  $("r-agua").textContent = agua + " L";
+  $("resultado").style.display = "block";
+  const metaTxt = $("meta").selectedOptions[0].textContent;
+  const datosTxt = `Meta: ${metaTxt}. Peso: ${peso} kg. Altura: ${altura} cm. Edad: ${edad}. La app me dio ${cal} calorías y ${prot} g de proteína al día.`;
+  $("oferta-plan").href = "https://wa.me/50672822130?text=" + encodeURIComponent("Hola Juan, quiero CITA para mi plan de comidas a mi medida. " + datosTxt);
+  $("oferta-supl").href = "https://wa.me/50672822130?text=" + encodeURIComponent("Hola Juan, quiero que me recomiendes SUPLEMENTOS. " + datosTxt);
+  $("ofertas").style.display = "grid";
+  pintarDia();
+}
+
+let abierta = null;
+function panelCantidad(c, fila) {
+  if (abierta) abierta.remove();
+  const p = document.createElement("div"); p.className = "panel-cant";
+  const meds = medidas(c);
+  p.innerHTML = `<div class="fila-cant"><input type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Cantidad">
+    <select aria-label="Medida">${meds.map(m=>`<option value="${m.id}">${m.txt}</option>`).join("")}</select></div>
+    <div class="fila-cant"><span class="vista"></span><select aria-label="Comida del día" class="sel-tiempo">${TIEMPOS.map(t=>`<option${t===tiempoAhora()?" selected":""}>${t}</option>`).join("")}</select></div>
+    <button class="btn-listo" style="width:100%;margin-top:8px">Agregar</button>`;
+  const inp = p.querySelector("input"), sel = p.querySelector("select"), vista = p.querySelector(".vista");
+  const valores = {huevo:1, porcion:1, taza:0.5, cda:1, cdta:1, ml:250, g:100};
+  const ver = () => { const q = +inp.value; vista.textContent = q > 0 ? `= ${n(caloriasDe(c, q, sel.value))} cal` : "Poné la cantidad"; };
+  sel.onchange = () => { inp.value = valores[sel.value]; ver(); };
+  inp.oninput = ver; ver();
+  p.querySelector(".btn-listo").onclick = () => {
+    const q = +inp.value; if (!(q > 0)) { inp.focus(); return; }
+    delDia(diaVista).push({n:c[0], q, u:sel.value, k:caloriasDe(c, q, sel.value), t:p.querySelector(".sel-tiempo").value});
+    guardar(); pintarDia(); p.remove(); abierta = null;
+  };
+  fila.after(p); abierta = p; inp.focus(); inp.select();
+}
+
+function pintarComidas() {
+  const q = sinTildes($("buscar").value);
+  $("comidas").innerHTML = ""; abierta = null;
+  let cat = "", hay = 0;
+  COMIDAS.forEach(c => {
+    if (q && !sinTildes(c[0]).includes(q)) return;
+    hay++;
+    if (c[3] !== cat) {
+      cat = c[3];
+      const t = document.createElement("div"); t.className = "categoria"; t.textContent = cat;
+      $("comidas").appendChild(t);
+    }
+    const d = document.createElement("div"); d.className = "comida";
+    d.innerHTML = `<div>${c[0]}<small>${c[1]} · ${c[2]} cal</small></div>`;
+    const b = document.createElement("button"); b.textContent = "+ Agregar";
+    b.onclick = () => panelCantidad(c, d);
+    d.appendChild(b); $("comidas").appendChild(d);
+  });
+  if (!hay) $("comidas").innerHTML = '<p class="nota">No encontré esa comida. Probá con otra palabra.</p>';
+}
+
+// Proteína, carbohidratos y grasa de lo que se anotó (null si no hay dato comprobado)
+function macrosDe(x) {
+  const m = MACROS[x.n], c = POR_NOMBRE[x.n];
+  if (!m || !c) return null;
+  const kg = leerPorcion(c).kg;
+  const f = (!m.r && kg) ? (x.k / kg) / 100 : x.k / m.k;
+  return {p: m.p * f, c: m.c * f, g: m.g * f};
+}
+const metas = () => estado.metas || null;
+function metasDelCalculo(cal, prot) {
+  const g = Math.round(cal * 0.25 / 9);
+  return {cal, p: prot, g, c: Math.max(0, Math.round((cal - prot*4 - g*9) / 4))};
+}
+const g1 = v => (Math.round(v*10)/10).toLocaleString("es-CR");
+const nombreDia = t => {
+  if (t === hoy) return "Hoy";
+  if (t === sumarDias(hoy,-1)) return "Ayer";
+  return fechaDe(t).toLocaleDateString("es-CR", {weekday:"long", day:"numeric", month:"short"});
+};
+const totalDia = t => (diario.dias[t] || []).reduce((a,x) => a + x.k, 0);
+
+function pintarDia() {
+  const lista = diario.dias[diaVista] || [];
+  const total = totalDia(diaVista);
+  $("dia-txt").textContent = nombreDia(diaVista);
+  $("dia-despues").disabled = diaVista >= hoy;
+  $("ir-hoy").style.display = diaVista === hoy ? "none" : "";
+  $("lista-dia").innerHTML = "";
+  TIEMPOS.forEach(tiempo => {
+    const items = lista.map((x,pos) => [x,pos]).filter(([x]) => x.t === tiempo);
+    if (!items.length) return;
+    const sub = items.reduce((a,[x]) => a + x.k, 0);
+    const h = document.createElement("div"); h.className = "tiempo";
+    h.innerHTML = `${tiempo}<span>${n(sub)} cal</span>`; $("lista-dia").appendChild(h);
+    items.forEach(([x,pos]) => {
+      const c = POR_NOMBRE[x.n];
+      const d = document.createElement("div"); d.className = "comida";
+      const mm = macrosDe(x);
+      const mt = mm ? `Prot ${g1(mm.p)} g · Carb ${g1(mm.c)} g · Grasa ${g1(mm.g)} g` : "Prot — · Carb — · Grasa —";
+      d.innerHTML = `<div>${c[0]}<small>${textoCantidad(c, x.q, x.u)} · ${n(x.k)} cal</small><small>${mt}</small></div>`;
+      const b = document.createElement("button"); b.textContent = "Quitar";
+      b.onclick = () => { lista.splice(pos,1); guardar(); pintarDia(); };
+      d.appendChild(b); $("lista-dia").appendChild(d);
+    });
+  });
+  if (!lista.length) $("lista-dia").innerHTML = `<p class="nota">${diaVista === hoy ? "Todavía no has anotado nada hoy." : "Ese día no anotaste nada."}</p>`;
+  const meta = metas() ? metas().cal : estado.metaCal;
+  const barra = $("barra");
+  const llevas = diaVista === hoy ? "Llevás" : "Comiste";
+  if (meta) {
+    barra.firstElementChild.style.width = Math.min(100, total/meta*100) + "%";
+    barra.classList.toggle("pasado", total > meta);
+    $("texto-barra").innerHTML = total > meta
+      ? `${llevas} <b>${n(total)}</b> de ${n(meta)} calorías. Te pasaste por ${n(total-meta)}.`
+      : `${llevas} <b>${n(total)}</b> de ${n(meta)} calorías. ${diaVista === hoy ? "Te quedan" : "Faltaron"} ${n(meta-total)}.`;
+  } else {
+    barra.firstElementChild.style.width = "0";
+    $("texto-barra").innerHTML = `${llevas} <b>${n(total)}</b> calorías. Calculá tus datos arriba para ver tu meta.`;
+  }
+  // Barras de proteína, carbohidratos y grasa
+  const sum = {p:0, c:0, g:0}; let sinDato = 0;
+  lista.forEach(x => { const mm = macrosDe(x); if (mm) { sum.p += mm.p; sum.c += mm.c; sum.g += mm.g; } else sinDato++; });
+  const mt = metas();
+  $("macros").innerHTML = [["p","Proteína"],["c","Carbohidratos"],["g","Grasa"]].map(([k,t]) => {
+    const v = Math.round(sum[k]), obj = mt ? mt[k] : 0;
+    const pct = obj ? Math.min(100, v/obj*100) : 0;
+    return `<div class="macro"><span>${t}</span><div class="barra${obj && v > obj*1.1 ? " pasado" : ""}"><div style="width:${pct}%"></div></div>` +
+      `<span>${n(v)}${obj ? " de " + n(obj) : ""} g</span></div>`;
+  }).join("");
+  $("aviso-macros").style.display = sinDato ? "" : "none";
+  $("aviso-macros").textContent = sinDato ? `${sinDato === 1 ? "Una comida no tiene" : sinDato + " comidas no tienen"} todavía el dato de proteína, carbohidratos y grasa, así que esos totales pueden quedar cortos (las calorías sí están completas).` : "";
+  if (mt) { $("m-cal").value = mt.cal; $("m-p").value = mt.p; $("m-c").value = mt.c; $("m-g").value = mt.g; }
+  pintarSemana();
+}
+
+function pintarSemana() {
+  const meta = metas() ? metas().cal : estado.metaCal;
+  const dias = [...Array(7)].map((_,k) => sumarDias(diaVista, k-6));
+  const totales = dias.map(totalDia);
+  const conDatos = totales.filter(x => x > 0);
+  const prom = conDatos.length ? Math.round(conDatos.reduce((a,b)=>a+b,0) / conDatos.length) : 0;
+  const enMeta = meta ? totales.filter(x => x > 0 && x <= meta).length : null;
+  const protDias = dias.filter(t => totalDia(t) > 0).map(t => (diario.dias[t] || []).reduce((a,x) => { const mm = macrosDe(x); return a + (mm ? mm.p : 0); }, 0));
+  const protProm = protDias.length ? Math.round(protDias.reduce((a,b)=>a+b,0) / protDias.length) : 0;
+  $("semana-cifras").innerHTML =
+    `<div class="cifra"><b>${n(prom)}</b><span>calorías promedio</span></div>` +
+    `<div class="cifra"><b>${n(protProm)} g</b><span>proteína promedio</span></div>` +
+    `<div class="cifra"><b>${conDatos.length} de 7</b><span>días anotados</span></div>` +
+    (meta ? `<div class="cifra"><b>${enMeta}</b><span>días dentro de tu meta</span></div>` : "");
+  const tope = Math.max(meta || 0, ...totales, 1);
+  $("semana").innerHTML = dias.map((t,k) => {
+    const v = totales[k], letra = fechaDe(t).toLocaleDateString("es-CR",{weekday:"short"}).slice(0,3);
+    return `<div class="col${t===diaVista?" hoy":""}" title="${nombreDia(t)}: ${n(v)} cal"><span>${v ? n(v) : ""}</span>` +
+      `<div class="bar${meta && v > meta ? " pasado" : ""}" style="height:${Math.round(v/tope*85)}%"></div>${letra}</div>`;
+  }).join("");
+}
+
+function copiarAnterior() {
+  const antes = sumarDias(diaVista, -1), lo = diario.dias[antes] || [];
+  if (!lo.length) { alert(nombreDia(antes) + " no tiene comidas anotadas."); return; }
+  const dia = delDia(diaVista);
+  lo.forEach(x => dia.push(Object.assign({}, x)));
+  guardar(); pintarDia();
+}
+
+function exportar() {
+  const datos = {app:"Calorías Ticas", guardado:new Date().toISOString(), datos:estado.datos || null, metaCal:estado.metaCal || null, metas:estado.metas || null, dias:diario.dias};
+  const a = document.createElement("a");
+  const [y,m,d] = hoy.split("-");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(datos)], {type:"application/json"}));
+  a.download = `calorias-ticas-diario-${+d}-${+m}-${y.slice(2)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importar(archivo) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || typeof d.dias !== "object") throw 0;
+      const fechas = Object.keys(d.dias).filter(t => /^\d{4}-\d{2}-\d{2}$/.test(t) && Array.isArray(d.dias[t]));
+      if (!confirm(`La copia trae ${fechas.length} ${fechas.length === 1 ? "día" : "días"}. Se juntan con lo que ya tenés en este celular. ¿Seguimos?`)) return;
+      fechas.forEach(t => {
+        const ya = delDia(t), firma = x => x.n + "|" + x.q + "|" + x.u + "|" + x.t;
+        const hay = new Set(ya.map(firma));
+        d.dias[t].forEach(x => { if (x && POR_NOMBRE[x.n] && !hay.has(firma(x))) ya.push(x); });
+      });
+      if (!estado.datos && d.datos) { estado.datos = d.datos; estado.metaCal = d.metaCal; }
+      if (!estado.metas && d.metas) { estado.metas = d.metas; estado.metasPropias = true; }
+      limpiarDiario(); guardar();
+      if (estado.datos) { for (const k in estado.datos) if ($(k)) $(k).value = estado.datos[k]; calcular(); }
+      else pintarDia();
+      alert("Listo, tu diario se cargó.");
+    } catch (e) { alert("Ese archivo no es una copia de Calorías Ticas."); }
+  };
+  r.readAsText(archivo);
+}
+
+$("dia-antes").onclick = () => { diaVista = sumarDias(diaVista, -1); pintarDia(); };
+$("dia-despues").onclick = () => { if (diaVista < hoy) { diaVista = sumarDias(diaVista, 1); pintarDia(); } };
+$("ir-hoy").onclick = () => { diaVista = hoy; pintarDia(); };
+$("copiar-ayer").onclick = copiarAnterior;
+$("m-guardar").onclick = () => {
+  const v = id => Math.round(+$(id).value);
+  const nuevas = {cal:v("m-cal"), p:v("m-p"), c:v("m-c"), g:v("m-g")};
+  if (!(nuevas.cal >= 800)) { alert("Poné tu meta de calorías (por lo menos 800)."); return; }
+  estado.metas = nuevas; estado.metasPropias = true; guardar(); pintarDia();
+  $("mis-metas").open = false;
+};
+$("m-calculo").onclick = () => {
+  if (!estado.metasCalculo) { alert("Primero calculá tus datos arriba."); return; }
+  estado.metas = estado.metasCalculo; estado.metasPropias = false; guardar(); pintarDia();
+};
+$("exportar").onclick = exportar;
+$("importar").onclick = () => $("archivo").click();
+$("archivo").onchange = e => { if (e.target.files[0]) importar(e.target.files[0]); e.target.value = ""; };
+$("calcular").onclick = calcular;
+$("buscar").oninput = pintarComidas;
+if (estado.datos) {
+  for (const k in estado.datos) if ($(k)) $(k).value = estado.datos[k];
+  calcular();
+}
+pintarComidas(); pintarDia();
+
+// Botón "Instalar app"
+let avisoInstalar = null;
+const yaInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ocultarInstalar = () => { ["instalar","guia-instalar","caja-instalar"].forEach(id => $(id).style.display = "none"); };
+if (yaInstalada()) ocultarInstalar();
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); avisoInstalar = e; });
+window.addEventListener("appinstalled", ocultarInstalar);
+const instalar = async guia => {
+  if (avisoInstalar) {
+    avisoInstalar.prompt();
+    const r = await avisoInstalar.userChoice;
+    avisoInstalar = null;
+    if (r.outcome === "accepted") ocultarInstalar();
+    return;
+  }
+  const iphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  guia.innerHTML = iphone
+    ? "<b>En iPhone:</b> abrí esta página en <b>Safari</b>, tocá el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba) y elegí <b>\"Agregar a inicio\"</b>."
+    : "<b>En Android:</b> tocá los 3 puntitos <b>⋮</b> de Chrome (arriba a la derecha) y elegí <b>\"Instalar app\"</b> o <b>\"Agregar a pantalla de inicio\"</b>.";
+  guia.style.display = "block";
+};
+$("instalar").onclick = () => instalar($("guia-instalar"));
+$("instalar2").onclick = () => instalar($("guia-instalar2"));
+if (false && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("../sw.js");
+</script>
+<script src="../fuerza.js"></script>
+</body>
+</html>
