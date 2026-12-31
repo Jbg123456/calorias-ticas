@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PRUEBA · Calorías Ticas — Juan Brenes, Master Health Coach</title>
 <meta name="description" content="Calculadora gratis de calorías con comida tica: gallo pinto, casado, chifrijo y más. Sabé cuánto comer para bajar grasa o subir peso y músculo. Por Juan Brenes, Master Health Coach.">
-<link rel="manifest" href="../manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="../icono-192.jpg">
 <link rel="apple-touch-icon" href="../icono-192.jpg">
@@ -103,6 +103,13 @@
   .fz-fila b { color:var(--oro); }
   .fz-fila.yo { background:#2a2410; border-radius:8px; }
   #fz-aviso { display:none; background:#2a2410; border-left:3px solid var(--oro); padding:8px 10px; border-radius:6px; font-size:.85rem; }
+  .fz-wod { background:var(--negro); border:1px solid var(--oro); border-radius:10px; padding:12px; }
+  .fz-wod b { color:var(--oro); font-size:1.1rem; display:block; }
+  .fz-wod span { color:var(--suave); font-size:.82rem; }
+  .fz-wod p { margin:8px 0 0; }
+  .fz-check { display:flex; align-items:center; gap:8px; color:var(--texto); }
+  .fz-check input { width:auto; }
+  textarea { width:100%; padding:11px; border-radius:10px; border:1px solid var(--gris2); background:var(--negro); color:var(--texto); font-size:1rem; font-family:inherit; }
   .fz-recon { background:linear-gradient(135deg,#1a1a1a,#2a2410); border-color:var(--oro); }
 </style>
 </head>
@@ -231,7 +238,7 @@
 <div id="vista-fuerza" hidden>
   <section class="fz-recon">
     <h2>🏋️ Fuerza del Centro</h2>
-    <p style="margin:0">Anotá tus series, mirá tus récords y competí parejo con el equipo de Juan Brenes. Aquí gana el que levanta, el que más viene y el que más mejora.</p>
+    <p style="margin:0">Anotá tus levantamientos y tus WODs, mirá tus récords y competí parejo con el equipo de Master Health Coach Juan Brenes. Aquí gana el que levanta, el que más viene y el que más mejora.</p>
   </section>
 
   <section>
@@ -247,7 +254,7 @@
   </section>
 
   <section>
-    <h2>2. Anotá tu serie</h2>
+    <h2>2. Anotá tu levantamiento</h2>
     <div class="fila">
       <div><label for="fz-ej">Ejercicio</label><select id="fz-ej"></select></div>
       <div><label for="fz-fecha">Día</label><input id="fz-fecha" type="date"></div>
@@ -256,6 +263,7 @@
       <div><label for="fz-kg">Kilos (barra + discos)</label><input id="fz-kg" type="number" min="1" max="500" step="0.5" placeholder="60"></div>
       <div><label for="fz-reps">Repeticiones</label><input id="fz-reps" type="number" min="1" max="30" placeholder="5"></div>
     </div>
+    <p class="nota" id="fz-nota-ej" style="margin:4px 0 0"></p>
     <label for="fz-rpe">¿Qué tan dura fue? (RPE, opcional)</label>
     <select id="fz-rpe">
       <option value="">No sé / no quiero ponerlo</option>
@@ -277,16 +285,55 @@
     <div class="cifras" id="fz-resumen" style="margin-top:10px"></div>
     <p id="fz-progreso" style="margin:10px 0 0"></p>
     <details style="margin-top:10px"><summary class="fz-pr" style="cursor:pointer">¿Cómo se calcula?</summary>
-      <p class="nota">Tu <b>máximo estimado</b> es lo que podrías levantar una sola vez, calculado con los kilos y las repeticiones que hiciste (fórmulas de Epley y Brzycki). Si ponés qué tan dura fue, se suman las repeticiones que te quedaban. Con más de 10 repeticiones el cálculo pierde exactitud, por eso esas no cuentan para récord.</p>
-      <p class="nota">Los <b>puntos de fuerza</b> usan la fórmula oficial de la Federación Internacional de Powerlifting (IPF GL, 2020). Suman tus 3 básicos y los ajustan a tu peso y a si sos hombre o mujer, para comparar parejo a una persona liviana con una pesada.</p>
+      <p class="nota">Tu <b>máximo estimado</b> es lo que podrías levantar una sola vez, calculado con los kilos y las repeticiones que hiciste (fórmulas de Epley y Brzycki). Si ponés qué tan dura fue, se suman las repeticiones que te quedaban. Con más de 10 repeticiones el cálculo pierde exactitud, por eso esas no cuentan para récord. En power clean y clean and jerk no se calcula: cuenta el peso que levantaste.</p>
+      <p class="nota">Los <b>puntos de fuerza</b> usan la fórmula oficial de la Federación Internacional de Powerlifting (IPF GL, 2020). Suman sentadilla, banca y tu mejor peso muerto (normal o sumo) y los ajustan a tu peso y a si sos hombre o mujer, para comparar parejo a una persona liviana con una pesada.</p>
     </details>
   </section>
 
   <section>
-    <h2>4. Ranking del Centro</h2>
-    <div class="fz-chips" id="fz-pestanas">
-      <button data-p="total">🏆 Total</button><button data-p="sentadilla">Sentadilla</button><button data-p="banca">Banca</button><button data-p="muerto">Peso muerto</button><button data-p="dias">🔥 Constancia</button><button data-p="progreso">📈 Más mejoró</button>
+    <h2>4. WOD del día</h2>
+    <div id="wd-hoy"></div>
+    <div id="wd-c-propio">
+      <label for="wd-nombre">Nombre del WOD (opcional)</label><input id="wd-nombre" maxlength="40" placeholder="Ej: Fran, Murph, WOD del lunes">
+      <div class="fila">
+        <div><label for="wd-formato">Tipo de WOD</label><select id="wd-formato"></select></div>
+        <div><label for="wd-min-total">Minutos (time cap o duración)</label><input id="wd-min-total" type="number" min="0" max="120" placeholder="12"></div>
+      </div>
     </div>
+    <label for="wd-rx">¿Cómo lo hiciste?</label>
+    <select id="wd-rx"><option value="rx">RX (como estaba escrito)</option><option value="esc">Escalado (con ajustes)</option></select>
+    <div id="wd-c-tiempo">
+      <label class="fz-check"><input type="checkbox" id="wd-termino" checked> Lo terminé antes del time cap</label>
+      <div class="fila" id="wd-tiempo-filas">
+        <div><label for="wd-mm">Minutos</label><input id="wd-mm" type="number" min="0" max="120" placeholder="8"></div>
+        <div><label for="wd-ss">Segundos</label><input id="wd-ss" type="number" min="0" max="59" placeholder="35"></div>
+      </div>
+    </div>
+    <div class="fila">
+      <div id="wd-c-rondas"><label for="wd-rondas">Rondas completas</label><input id="wd-rondas" type="number" min="0" max="200" placeholder="6"></div>
+      <div id="wd-c-reps"><label for="wd-reps" id="wd-l-reps">Repeticiones extra</label><input id="wd-reps" type="number" min="0" max="5000" placeholder="12"></div>
+      <div id="wd-c-min"><label for="wd-minutos">Minutos que completaste</label><input id="wd-minutos" type="number" min="0" max="120" placeholder="10"></div>
+      <div id="wd-c-kg"><label for="wd-kg">Kilos</label><input id="wd-kg" type="number" min="0" max="500" step="0.5" placeholder="80"></div>
+    </div>
+    <button class="btn-oro" id="wd-guardar">Guardar mi WOD</button>
+    <div id="wd-ranking"></div>
+    <h2 style="margin-top:16px;font-size:1rem">Mis últimos WODs</h2>
+    <div id="wd-mios"></div>
+    <details id="cw-caja" style="margin-top:12px"><summary class="fz-pr" style="cursor:pointer">Solo Juan: publicar el WOD de hoy</summary>
+      <label for="cw-nombre">Nombre</label><input id="cw-nombre" maxlength="40" placeholder="Ej: WOD del martes">
+      <div class="fila">
+        <div><label for="cw-formato">Tipo</label><select id="cw-formato"></select></div>
+        <div><label for="cw-min">Minutos (time cap o duración)</label><input id="cw-min" type="number" min="0" max="120" placeholder="15"></div>
+      </div>
+      <label for="cw-desc">Qué lleva</label><textarea id="cw-desc" rows="5" maxlength="600" placeholder="21-15-9&#10;Thrusters 43/30 kg&#10;Dominadas"></textarea>
+      <button class="btn-oro" id="cw-publicar">Publicar WOD de hoy</button>
+    </details>
+  </section>
+
+  <section>
+    <h2>5. Ranking de fuerza del Centro</h2>
+    <label for="fz-cual">¿Qué ranking querés ver?</label>
+    <select id="fz-cual"></select>
     <div class="fz-chips" id="fz-modo"><button data-m="rel">Según tu peso</button><button data-m="abs">Kilos</button></div>
     <div class="fz-chips" id="fz-filtro"><button data-f="todos">Todos</button><button data-f="h">Hombres</button><button data-f="m">Mujeres</button></div>
     <p class="nota" id="fz-explica"></p>
@@ -980,7 +1027,7 @@ const instalar = async guia => {
 };
 $("instalar").onclick = () => instalar($("guia-instalar"));
 $("instalar2").onclick = () => instalar($("guia-instalar2"));
-if (false && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("../sw.js");
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
 <script src="../fuerza.js"></script>
 </body>

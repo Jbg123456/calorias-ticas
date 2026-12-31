@@ -1,0 +1,16 @@
+{
+  "name": "Calorías Ticas PRUEBA (con Fuerza)",
+  "short_name": "Ticas Prueba",
+  "description": "Prueba de Calorías Ticas con la parte de Fuerza del Centro. Por Master Health Coach Juan Brenes.",
+  "id": "./?app=prueba-fuerza",
+  "start_url": "./index.html#fuerza",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "lang": "es-CR",
+  "icons": [
+    {"src": "../icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
