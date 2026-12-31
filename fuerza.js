@@ -422,7 +422,7 @@ async function marcarAsistencia(token, b) {
   } catch (e) { b.disabled = false; $f("as-msg").textContent = "No hay internet. Probá otra vez en un rato."; }
 }
 function cargarLibQr() {
-  return new Promise((ok, mal) => { if (window.qrcode) return ok(); const s = document.createElement("script"); s.src = "qrcode.js?v=28"; s.onload = ok; s.onerror = mal; document.body.appendChild(s); });
+  return new Promise((ok, mal) => { if (window.qrcode) return ok(); const s = document.createElement("script"); s.src = "qrcode.js?v=29"; s.onload = ok; s.onerror = mal; document.body.appendChild(s); });
 }
 async function mostrarQr() {
   const caja = $f("as-qr");
