@@ -1037,7 +1037,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   function encender() {
     if (listo) return; listo = true;
     document.getElementById("vistas").hidden = false;
-    ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=22"; sc.async = false; document.body.appendChild(sc); });
+    ["musculacion.js", "fuerza.js", "plan.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=23"; sc.async = false; document.body.appendChild(sc); });
   }
   function marcar(vista) {
     try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}
@@ -1045,7 +1045,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   }
   function revisar() {
     var pista = location.hash + location.search;
-    if (/apagar-fuerza/i.test(pista)) { try { localStorage.removeItem("ticasFuerzaOn"); localStorage.setItem("caloriasTicasVista", "comida"); } catch (e) {} if (listo) location.replace(location.pathname); return; }
+    if (/apagar-fuerza/i.test(pista)) { try { localStorage.removeItem("ticasFuerzaOn"); localStorage.removeItem("ticasCoach"); localStorage.setItem("caloriasTicasVista", "comida"); } catch (e) {} if (listo) location.replace(location.pathname); return; }
     if (/fuerza|rutina=|plan=/i.test(pista)) marcar();
   }
   revisar();
@@ -1054,7 +1054,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
   var toques = [], logo = document.querySelector("header img");
   if (logo) logo.addEventListener("click", function () {
     var t = Date.now(); toques = toques.filter(function (x) { return t - x < 4000; }); toques.push(t);
-    if (toques.length >= 5 && !listo) { marcar("fuerza"); window.scrollTo(0, 0); }
+    if (toques.length >= 5) { try { localStorage.setItem("ticasCoach", "1"); } catch (e) {} if (!listo) { marcar("fuerza"); window.scrollTo(0, 0); } else location.reload(); }
   });
 })();
 </script>
