@@ -1031,14 +1031,27 @@ $("instalar2").onclick = () => instalar($("guia-instalar2"));
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
 <script>
-// Fuerza escondida: solo aparece en el celular que abrió un link con #fuerza (se recuerda en ese celular).
+// Fuerza escondida: solo aparece en el celular que abrió un link con #fuerza o tocó 5 veces el logo (se recuerda en ese celular).
 (function(){
-  try {
-    if (/fuerza|rutina=|plan=/i.test(location.hash + location.search)) localStorage.setItem("ticasFuerzaOn", "1");
-    if (localStorage.getItem("ticasFuerzaOn") !== "1") return;
-  } catch (e) { return; }
-  document.getElementById("vistas").hidden = false;
-  ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=19"; sc.async = false; document.body.appendChild(sc); });
+  var listo = false;
+  function encender() {
+    if (listo) return; listo = true;
+    document.getElementById("vistas").hidden = false;
+    ["musculacion.js", "fuerza.js"].forEach(function (f) { var sc = document.createElement("script"); sc.src = f + "?v=21"; sc.async = false; document.body.appendChild(sc); });
+  }
+  function marcar(vista) {
+    try { localStorage.setItem("ticasFuerzaOn", "1"); if (vista) localStorage.setItem("caloriasTicasVista", vista); } catch (e) {}
+    encender();
+  }
+  function revisar() { if (/fuerza|rutina=|plan=/i.test(location.hash + location.search)) marcar(); }
+  revisar();
+  window.addEventListener("hashchange", revisar);
+  try { if (localStorage.getItem("ticasFuerzaOn") === "1") encender(); } catch (e) {}
+  var toques = [], logo = document.querySelector("header img");
+  if (logo) logo.addEventListener("click", function () {
+    var t = Date.now(); toques = toques.filter(function (x) { return t - x < 4000; }); toques.push(t);
+    if (toques.length >= 5 && !listo) { marcar("fuerza"); window.scrollTo(0, 0); }
+  });
 })();
 </script>
 </body>
